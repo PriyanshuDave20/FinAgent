@@ -13,7 +13,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FinAgent — FinOps Reconciliation Agent",
+  title: "Oracl — FinOps Reconciliation Agent",
   description:
     "Deterministic bank statement reconciliation: weighted match scoring, a bounded self-revision loop, and audit-ready exception reports.",
 };

@@ -1,6 +1,5 @@
 import Link from "next/link";
-
-const REPO_URL = "https://github.com/PriyanshuDave20/FinAgent";
+import { SiteFooter, SiteNav } from "@/components/site-chrome";
 
 /* ------------------------------------------------------------------ */
 /* Sample ledger data — mirrors the real MatchEngine output format.   */
@@ -84,40 +83,6 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
   );
 }
 
-function Nav() {
-  return (
-    <header className="sticky top-0 z-10 border-b border-white/10 bg-[#0a0c0a]/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="/" className="font-mono text-sm tracking-[0.2em] text-zinc-50">
-          FINAGENT<span className="text-emerald-400">_</span>
-        </a>
-        <nav className="hidden items-center gap-8 font-mono text-xs tracking-widest text-zinc-400 sm:flex">
-          <a href="#workflow" className="transition-colors hover:text-zinc-50">
-            WORKFLOW
-          </a>
-          <a href="#scoring" className="transition-colors hover:text-zinc-50">
-            SCORING
-          </a>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="transition-colors hover:text-zinc-50"
-          >
-            GITHUB
-          </a>
-        </nav>
-        <Link
-          href="/dashboard"
-          className="rounded-md bg-emerald-400 px-4 py-2 font-mono text-xs font-medium tracking-wider text-[#0a0c0a] transition-colors hover:bg-emerald-300"
-        >
-          OPEN DASHBOARD
-        </Link>
-      </div>
-    </header>
-  );
-}
-
 function Hero() {
   return (
     <section className="ledger-bg relative overflow-hidden">
@@ -134,7 +99,7 @@ function Hero() {
             <span className="text-zinc-500">Audit-ready books out.</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            FinAgent reconciles uploaded bank statements against your ERP
+            Oracl reconciles uploaded bank statements against your ERP
             ledger — deterministically. Weighted field scoring, a bounded
             self-revision loop, and an exception report a human can act on at
             the end. No black box.
@@ -339,29 +304,10 @@ function Cta() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="border-t border-white/10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 font-mono text-[11px] tracking-widest text-zinc-600 sm:flex-row">
-        <span>FINAGENT — DETERMINISTIC RECONCILIATION</span>
-        <span>NEXT.JS · LANGGRAPH.JS · ZOD</span>
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="transition-colors hover:text-zinc-300"
-        >
-          SOURCE ↗
-        </a>
-      </div>
-    </footer>
-  );
-}
-
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#0a0c0a] font-display text-zinc-200">
-      <Nav />
+      <SiteNav />
       <main>
         <Hero />
         <Stats />
@@ -369,7 +315,7 @@ export default function LandingPage() {
         <Scoring />
         <Cta />
       </main>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
