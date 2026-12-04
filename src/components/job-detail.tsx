@@ -39,7 +39,7 @@ export function JobDetail({ initial }: { initial: JobStatusPayload }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <Link href="/" className="text-sm text-slate-500 hover:underline">
+          <Link href="/dashboard" className="text-sm text-slate-500 hover:underline">
             ← All jobs
           </Link>
           <h1 className="mt-1 text-xl font-semibold tracking-tight">
