@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
 
 export const metadata: Metadata = {
@@ -10,17 +8,6 @@ export const metadata: Metadata = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Founder photos: drop public/founders/<slug>.jpg (or .png/.webp)     */
-/* and they render automatically; until then, initials avatars show.  */
-/* ------------------------------------------------------------------ */
-
-function founderPhoto(slug: string): string | null {
-  for (const ext of ["jpg", "jpeg", "png", "webp"]) {
-    const file = path.join(process.cwd(), "public", "founders", `${slug}.${ext}`);
-    if (existsSync(file)) return `/founders/${slug}.${ext}`;
-  }
-  return null;
-}
 
 const PROBLEM_STATS = [
   { k: "$9B", label: "spent yearly on manual reconciliation labor (US/UK mid-market)" },
@@ -47,45 +34,6 @@ const PRINCIPLES = [
     body: "Weekend settlement offsets, rounding quirks, entity-specific patterns — once Oracl learns them, they persist to long-term memory and apply to every future run. Match rates climb month over month.",
   },
 ];
-
-const FOUNDERS = [
-  {
-    slug: "priyanshu-dave",
-    initials: "PD",
-    name: "Priyanshu Dave",
-    role: "Co-founder — Engineering",
-    bio: "Computer Science undergraduate at the University of Alberta and the builder behind Oracl's core: the LangGraph workflow engine, the weighted match-scoring engine, and the platform itself. A habitual hackathon builder with a public portfolio of shipped software.",
-    linkedin: "https://ca.linkedin.com/in/priyanshu-dave62",
-    extra: { label: "GitHub", url: "https://github.com/PriyanshuDave20" },
-  },
-  {
-    slug: "hemil-chauhan",
-    initials: "HC",
-    name: "Hemil Chauhan",
-    role: "Co-founder — Product & Growth",
-    bio: "Student at the University of Alberta and Oracl's co-founder on the product side — translating controller pain into product direction, from exception-review UX to the accounting-firm channel.",
-    linkedin: "https://ca.linkedin.com/in/hemil-chauhan-059504328",
-  },
-];
-
-function FounderAvatar({ slug, initials }: { slug: string; initials: string }) {
-  const photo = founderPhoto(slug);
-  if (photo) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={photo}
-        alt={initials}
-        className="h-24 w-24 rounded-full border border-white/15 object-cover"
-      />
-    );
-  }
-  return (
-    <div className="flex h-24 w-24 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-400/5 font-mono text-2xl tracking-widest text-emerald-300">
-      {initials}
-    </div>
-  );
-}
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -174,54 +122,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Co-founders */}
-        <section className="border-t border-white/10 bg-white/[0.015]">
-          <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-            <Eyebrow>THE PEOPLE BEHIND ORACL</Eyebrow>
-            <h2 className="mt-3 text-3xl font-medium tracking-tight text-zinc-50 sm:text-4xl">
-              Co-founders
-            </h2>
-            <div className="mt-12 grid gap-6 lg:grid-cols-2">
-              {FOUNDERS.map((f) => (
-                <div
-                  key={f.slug}
-                  className="flex flex-col gap-6 rounded-lg border border-white/10 bg-[#0d100d] p-6 sm:flex-row sm:p-8"
-                >
-                  <FounderAvatar slug={f.slug} initials={f.initials} />
-                  <div>
-                    <h3 className="text-lg font-medium text-zinc-50">{f.name}</h3>
-                    <p className="mt-1 font-mono text-[11px] tracking-[0.2em] text-emerald-400">
-                      {f.role.toUpperCase()}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                      {f.bio}
-                    </p>
-                    <div className="mt-4 flex items-center gap-5 font-mono text-xs tracking-widest">
-                      <a
-                        href={f.linkedin}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-zinc-400 transition-colors hover:text-emerald-300"
-                      >
-                        LINKEDIN ↗
-                      </a>
-                      {f.extra && (
-                        <a
-                          href={f.extra.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-zinc-400 transition-colors hover:text-emerald-300"
-                        >
-                          {f.extra.label.toUpperCase()} ↗
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
       </main>
       <SiteFooter />
     </div>

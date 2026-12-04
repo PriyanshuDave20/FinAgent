@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
 
 /* ------------------------------------------------------------------ */
@@ -61,6 +63,38 @@ const SCORE_ROWS = [
   { field: "counterparty", detail: "1.00 case-insensitive equal · 0.70 substring" },
   { field: "description", detail: "word-level Jaccard similarity" },
 ];
+
+/* ------------------------------------------------------------------ */
+/* Founders. Drop public/founders/<slug>.jpg (or .png/.webp) and the   */
+/* circular photo renders automatically; until then, initials show.    */
+/* ------------------------------------------------------------------ */
+
+const FOUNDERS = [
+  {
+    slug: "priyanshu-dave",
+    initials: "PD",
+    name: "Priyanshu Dave",
+    role: "CO-FOUNDER & TECH LEAD",
+    bio: "Priyanshu developed Oracl's infrastructure end to end — the workflow engine, the weighted match-scoring core, and the platform the agent runs on. He turns reconciliation's hardest requirement, deterministic and auditable automation, into working software.",
+    linkedin: "https://ca.linkedin.com/in/priyanshu-dave62",
+  },
+  {
+    slug: "hemil-chauhan",
+    initials: "HC",
+    name: "Hemil Chauhan",
+    role: "CO-FOUNDER & FINANCE LEAD",
+    bio: "Hemil owns Oracl's finance domain — the domain knowledge that decides what the agent learns, how exceptions are classified, and what a controller actually needs from a reconciliation report.",
+    linkedin: "https://ca.linkedin.com/in/hemil-chauhan-059504328",
+  },
+];
+
+function founderPhoto(slug: string): string | null {
+  for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+    const file = path.join(process.cwd(), "public", "founders", `${slug}.${ext}`);
+    if (existsSync(file)) return `/founders/${slug}.${ext}`;
+  }
+  return null;
+}
 
 /* ------------------------------------------------------------------ */
 
@@ -282,6 +316,60 @@ function Scoring() {
   );
 }
 
+function Founders() {
+  return (
+    <section id="founders" className="scroll-mt-20 border-t border-white/10 bg-white/[0.015]">
+      <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+        <SectionHeading
+          eyebrow="THE PEOPLE BEHIND ORACL"
+          title="Built by two people who couldn't accept the status quo."
+        />
+        <div className="mt-14 mx-auto max-w-3xl space-y-6">
+          {FOUNDERS.map((f) => {
+            const photo = founderPhoto(f.slug);
+            return (
+              <div
+                key={f.slug}
+                className="flex flex-col items-start gap-6 rounded-lg border border-white/10 bg-[#0d100d] p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8"
+              >
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={photo}
+                    alt={f.name}
+                    className="h-28 w-28 shrink-0 rounded-full border border-white/15 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-400/5 font-mono text-2xl tracking-widest text-emerald-300">
+                    {f.initials}
+                  </div>
+                )}
+                <div>
+                  <h3 className="text-lg font-medium text-zinc-50">{f.name}</h3>
+                  <p className="mt-1 font-mono text-[11px] tracking-[0.2em] text-emerald-400">
+                    {f.role}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                    {f.bio}
+                  </p>
+                  <a
+                    href={f.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-block font-mono text-xs tracking-widest text-zinc-400 transition-colors hover:text-emerald-300"
+                  >
+                    LINKEDIN ↗
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Cta() {
   return (
     <section className="border-t border-white/10">
@@ -313,6 +401,7 @@ export default function LandingPage() {
         <Stats />
         <Workflow />
         <Scoring />
+        <Founders />
         <Cta />
       </main>
       <SiteFooter />
