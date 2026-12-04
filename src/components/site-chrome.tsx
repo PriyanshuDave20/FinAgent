@@ -2,25 +2,25 @@ import Link from "next/link";
 
 export function SiteNav() {
   return (
-    <header className="sticky top-0 z-10 border-b border-white/10 bg-[#0a0c0a]/80 backdrop-blur">
+    <header className="sticky top-0 z-10 border-b border-[#f0f0f0] bg-white/85 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="/" className="font-mono text-sm tracking-[0.2em] text-zinc-50">
-          ORACL<span className="text-emerald-400">_</span>
+        <a href="/" className="font-mono text-sm font-semibold tracking-[0.2em] text-[#1d1d1f]">
+          ORACL<span className="text-[#0066cc]">_</span>
         </a>
-        <nav className="hidden items-center gap-8 font-mono text-xs tracking-widest text-zinc-400 sm:flex">
-          <a href="/#workflow" className="transition-colors hover:text-zinc-50">
+        <nav className="hidden items-center gap-8 font-mono text-xs tracking-widest text-[#6e6e73] sm:flex">
+          <a href="/#workflow" className="transition-colors hover:text-[#1d1d1f]">
             WORKFLOW
           </a>
-          <a href="/#scoring" className="transition-colors hover:text-zinc-50">
+          <a href="/#scoring" className="transition-colors hover:text-[#1d1d1f]">
             SCORING
           </a>
-          <Link href="/about" className="transition-colors hover:text-zinc-50">
+          <Link href="/about" className="transition-colors hover:text-[#1d1d1f]">
             ABOUT
           </Link>
         </nav>
         <Link
           href="/dashboard"
-          className="rounded-md bg-emerald-400 px-4 py-2 font-mono text-xs font-medium tracking-wider text-[#0a0c0a] transition-colors hover:bg-emerald-300"
+          className="rounded-full bg-[#0066cc] px-5 py-2 font-mono text-xs font-semibold tracking-wider text-white transition-colors hover:bg-[#0077ed]"
         >
           OPEN DASHBOARD
         </Link>
@@ -31,8 +31,8 @@ export function SiteNav() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 font-mono text-[11px] tracking-widest text-zinc-600 sm:flex-row">
+    <footer className="border-t border-[#f0f0f0] bg-white">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 font-mono text-[11px] tracking-widest text-[#86868b] sm:flex-row">
         <span>ORACL — DETERMINISTIC RECONCILIATION</span>
         <span>NEXT.JS · LANGGRAPH.JS · ZOD</span>
         <span>© {new Date().getFullYear()} ORACL</span>

@@ -37,30 +37,30 @@ export function UploadForm() {
   }
 
   const inputClass =
-    "w-full rounded-md border border-white/15 bg-[#0d100d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 [color-scheme:dark] focus:border-emerald-400/60 focus:outline-none";
+    "w-full rounded-xl border border-[#d2d2d7] bg-white px-3 py-2 text-sm text-[#1d1d1f] placeholder:text-[#a1a1a6] focus:border-[#0066cc] focus:outline-none";
 
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-4 rounded-lg border border-white/10 bg-[#0d100d] p-6"
+      className="space-y-4 rounded-2xl border border-[#e0e0e0] bg-white p-6"
     >
-      <h2 className="text-base font-medium text-zinc-50">New reconciliation job</h2>
+      <h2 className="text-base font-semibold text-[#1d1d1f]">New reconciliation job</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-400">Job name</span>
+          <span className="mb-1 block font-semibold text-[#6e6e73]">Job name</span>
           <input name="job_name" required className={inputClass} placeholder="Jan 2026 Reconciliation" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-400">Account ID</span>
+          <span className="mb-1 block font-semibold text-[#6e6e73]">Account ID</span>
           <input name="account_id" required className={inputClass} placeholder="CHECKING-001" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-400">Entity (optional)</span>
+          <span className="mb-1 block font-semibold text-[#6e6e73]">Entity (optional)</span>
           <input name="entity" className={inputClass} placeholder="MAIN" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-400">ERP source</span>
+          <span className="mb-1 block font-semibold text-[#6e6e73]">ERP source</span>
           <select name="erp_source" defaultValue="netsuite" className={inputClass}>
             <option value="netsuite">netsuite</option>
             <option value="quickbooks">quickbooks</option>
@@ -69,17 +69,17 @@ export function UploadForm() {
           </select>
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-400">Period start</span>
+          <span className="mb-1 block font-semibold text-[#6e6e73]">Period start</span>
           <input name="period_start" type="date" required className={inputClass} />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-400">Period end</span>
+          <span className="mb-1 block font-semibold text-[#6e6e73]">Period end</span>
           <input name="period_end" type="date" required className={inputClass} />
         </label>
       </div>
 
       <label className="block text-sm">
-        <span className="mb-1 block font-medium text-zinc-400">
+        <span className="mb-1 block font-semibold text-[#6e6e73]">
           Bank statements (PDF, up to 4.5 MB total)
         </span>
         <input
@@ -88,18 +88,18 @@ export function UploadForm() {
           accept=".pdf"
           multiple
           required
-          className="block w-full text-sm text-zinc-400 [color-scheme:dark] file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-emerald-400 file:px-3 file:py-2 file:font-mono file:text-sm file:font-medium file:text-[#0a0c0a] hover:file:bg-emerald-300"
+          className="block w-full text-sm text-[#6e6e73] file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0066cc] file:px-4 file:py-2 file:font-mono file:text-sm file:font-semibold file:text-white hover:file:bg-[#0077ed]"
         />
       </label>
 
       {error && (
-        <p className="rounded-md border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-300">{error}</p>
+        <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>
       )}
 
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-md bg-emerald-400 px-4 py-2 font-mono text-sm font-medium tracking-wider text-[#0a0c0a] transition-colors hover:bg-emerald-300 disabled:opacity-50"
+        className="rounded-full bg-[#0066cc] px-5 py-2 font-mono text-sm font-semibold tracking-wider text-white transition-colors hover:bg-[#0077ed] disabled:opacity-50"
       >
         {submitting ? "Starting…" : "Start reconciliation"}
       </button>

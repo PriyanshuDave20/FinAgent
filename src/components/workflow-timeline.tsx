@@ -10,12 +10,12 @@ const STEP_ICONS: Record<string, string> = {
 };
 
 const STEP_COLORS: Record<string, string> = {
-  pending: "text-zinc-600",
-  running: "text-amber-400",
-  completed: "text-emerald-400",
-  failed: "text-red-400",
-  skipped: "text-zinc-600",
-  needs_review: "text-purple-400",
+  pending: "text-gray-400",
+  running: "text-amber-600",
+  completed: "text-green-600",
+  failed: "text-red-600",
+  skipped: "text-gray-400",
+  needs_review: "text-[#0066cc]",
 };
 
 export function WorkflowTimeline({ steps }: { steps: JobStepStatus[] }) {
@@ -23,18 +23,18 @@ export function WorkflowTimeline({ steps }: { steps: JobStepStatus[] }) {
     <ol className="space-y-2">
       {steps.map((step) => (
         <li key={step.name} className="flex items-start gap-3 font-mono text-sm">
-          <span className={`mt-0.5 ${STEP_COLORS[step.status] ?? "text-zinc-600"}`}>
+          <span className={`mt-0.5 ${STEP_COLORS[step.status] ?? "text-gray-400"}`}>
             {STEP_ICONS[step.status] ?? "○"}
           </span>
           <div className="min-w-0">
-            <p className="text-zinc-100">
+            <p className="text-[#1d1d1f]">
               {step.name}{" "}
-              <span className={`text-xs ${STEP_COLORS[step.status] ?? "text-zinc-500"}`}>
+              <span className={`text-xs ${STEP_COLORS[step.status] ?? "text-[#86868b]"}`}>
                 ({step.status})
               </span>
             </p>
             {Object.keys(step.output).length > 0 && (
-              <pre className="mt-1 overflow-x-auto rounded border border-white/10 bg-black/40 px-2 py-1 text-xs text-zinc-400">
+              <pre className="mt-1 overflow-x-auto rounded-xl border border-[#f0f0f0] bg-[#fafafa] px-2 py-1 text-xs text-[#6e6e73]">
                 {JSON.stringify(step.output)}
               </pre>
             )}

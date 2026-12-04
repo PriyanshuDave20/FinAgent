@@ -37,7 +37,7 @@ const PRINCIPLES = [
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-xs tracking-[0.25em] text-emerald-400">
+    <p className="font-mono text-xs font-semibold tracking-[0.25em] text-[#0066cc]">
       {children}
     </p>
   );
@@ -45,27 +45,23 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#0a0c0a] font-display text-zinc-200">
+    <div className="min-h-screen bg-white font-display text-[#1d1d1f]">
       <SiteNav />
       <main>
         {/* Mission */}
-        <section className="ledger-bg relative overflow-hidden">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"
-          />
-          <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-20 sm:pt-28">
+        <section className="ledger-bg">
+          <div className="mx-auto max-w-6xl px-6 pb-20 pt-20 sm:pt-28">
             <Eyebrow>ABOUT ORACL</Eyebrow>
-            <h1 className="mt-6 max-w-3xl text-4xl font-medium leading-[1.08] tracking-tight text-zinc-50 sm:text-6xl">
+            <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight text-[#1d1d1f] sm:text-6xl">
               Close your books in hours, not days.
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+            <p className="mt-6 max-w-2xl text-base font-normal leading-relaxed text-[#6e6e73] sm:text-lg">
               Oracl is an autonomous reconciliation agent for finance teams. It
               reads your bank statements, matches every transaction to your ERP,
               explains every exception, and learns your business — so you never
               manually reconcile again.
             </p>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base font-normal leading-relaxed text-[#6e6e73] sm:text-lg">
               We started with reconciliation because it&apos;s the highest-pain,
               clearest-ROI wedge in finance operations — and the first step toward
               an operating system for the entire finance back office.
@@ -74,13 +70,13 @@ export default function AboutPage() {
         </section>
 
         {/* The problem */}
-        <section className="border-y border-white/10 bg-white/[0.015]">
+        <section className="border-y border-[#f0f0f0] bg-[#f5f5f7]">
           <div className="mx-auto max-w-6xl px-6 py-20">
             <Eyebrow>WHY WE EXIST</Eyebrow>
-            <h2 className="mt-3 max-w-2xl text-3xl font-medium tracking-tight text-zinc-50 sm:text-4xl">
+            <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
               Reconciliation was never a data problem. It&apos;s a judgment workflow.
             </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="mt-4 max-w-2xl text-sm font-normal leading-relaxed text-[#6e6e73] sm:text-base">
               Dashboards show matches but don&apos;t make decisions. Rules engines
               are rigid and don&apos;t learn. Exception queues are lists that
               don&apos;t prioritize by business impact. And no system remembers
@@ -89,11 +85,11 @@ export default function AboutPage() {
             </p>
             <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {PROBLEM_STATS.map((s) => (
-                <div key={s.label} className="border-t border-white/10 pt-5">
-                  <p className="font-mono text-2xl tabular-nums text-emerald-400 sm:text-3xl">
+                <div key={s.label} className="border-t border-[#e0e0e0] pt-5">
+                  <p className="font-mono text-2xl font-bold tabular-nums text-[#0066cc] sm:text-3xl">
                     {s.k}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+                  <p className="mt-2 text-xs font-normal leading-relaxed text-[#6e6e73]">
                     {s.label}
                   </p>
                 </div>
@@ -106,14 +102,14 @@ export default function AboutPage() {
         <section>
           <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
             <Eyebrow>WHAT WE&apos;RE BUILDING</Eyebrow>
-            <h2 className="mt-3 max-w-2xl text-3xl font-medium tracking-tight text-zinc-50 sm:text-4xl">
+            <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
               Four principles, zero black boxes.
             </h2>
-            <div className="mt-12 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 sm:grid-cols-2">
+            <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-[#e0e0e0] bg-[#e0e0e0] sm:grid-cols-2">
               {PRINCIPLES.map((p) => (
-                <div key={p.title} className="bg-[#0d100d] p-6 sm:p-8">
-                  <h3 className="text-base font-medium text-zinc-50">{p.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                <div key={p.title} className="bg-white p-6 sm:p-8">
+                  <h3 className="text-base font-semibold text-[#1d1d1f]">{p.title}</h3>
+                  <p className="mt-3 text-sm font-normal leading-relaxed text-[#6e6e73]">
                     {p.body}
                   </p>
                 </div>
@@ -121,7 +117,6 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
-
       </main>
       <SiteFooter />
     </div>

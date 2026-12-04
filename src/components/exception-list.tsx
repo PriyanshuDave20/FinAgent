@@ -1,10 +1,10 @@
 import type { ExceptionItem } from "@/lib/models/reconciliation";
 
 const SEVERITY_STYLES: Record<string, string> = {
-  critical: "bg-red-400/5 text-red-200 border-red-400/40",
-  high: "bg-orange-400/5 text-orange-200 border-orange-400/40",
-  medium: "bg-amber-400/5 text-amber-200 border-amber-400/40",
-  low: "bg-white/[0.03] text-zinc-300 border-white/15",
+  critical: "bg-red-50 text-red-800 border-red-200",
+  high: "bg-orange-50 text-orange-800 border-orange-200",
+  medium: "bg-amber-50 text-amber-800 border-amber-200",
+  low: "bg-gray-50 text-gray-700 border-gray-200",
 };
 
 const SEVERITY_ORDER = ["critical", "high", "medium", "low"] as const;
@@ -12,7 +12,7 @@ const SEVERITY_ORDER = ["critical", "high", "medium", "low"] as const;
 export function ExceptionList({ exceptions }: { exceptions: ExceptionItem[] }) {
   if (exceptions.length === 0) {
     return (
-      <p className="text-sm text-zinc-500">No exceptions — everything matched.</p>
+      <p className="text-sm text-[#6e6e73]">No exceptions — everything matched.</p>
     );
   }
 
@@ -23,7 +23,7 @@ export function ExceptionList({ exceptions }: { exceptions: ExceptionItem[] }) {
         if (group.length === 0) return null;
         return (
           <div key={severity} className="space-y-2">
-            <h4 className="font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-zinc-500">
+            <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-[#86868b]">
               {severity} ({group.length})
             </h4>
             <ul className="space-y-2">
@@ -32,7 +32,7 @@ export function ExceptionList({ exceptions }: { exceptions: ExceptionItem[] }) {
                   key={exc.id}
                   className={`rounded-md border p-3 text-sm ${SEVERITY_STYLES[severity]}`}
                 >
-                  <p className="font-medium">{exc.reason}</p>
+                  <p className="font-semibold">{exc.reason}</p>
                   {exc.bank_txn && (
                     <p className="mt-1 text-xs opacity-80">
                       Bank: {exc.bank_txn.description} —{" "}

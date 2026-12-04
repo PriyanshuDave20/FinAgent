@@ -3,12 +3,12 @@ export function MatchRateGauge({ rate }: { rate: number }) {
   const pct = Math.min(Math.max(rate, 0), 1);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
-  const color = pct >= 0.9 ? "#34d399" : pct >= 0.7 ? "#fbbf24" : "#f87171";
+  const color = pct >= 0.9 ? "#16a34a" : pct >= 0.7 ? "#f59e0b" : "#ef4444";
 
   return (
     <div className="flex items-center gap-3">
       <svg width="96" height="96" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r={radius} fill="none" stroke="#1f2420" strokeWidth="10" />
+        <circle cx="50" cy="50" r={radius} fill="none" stroke="#e0e0e0" strokeWidth="10" />
         <circle
           cx="50"
           cy="50"
@@ -27,14 +27,14 @@ export function MatchRateGauge({ rate }: { rate: number }) {
           textAnchor="middle"
           fontSize="16"
           fontWeight="600"
-          fill="#e4e4e7"
+          fill="#1d1d1f"
         >
           {(pct * 100).toFixed(0)}%
         </text>
       </svg>
       <div>
-        <p className="text-sm font-medium text-zinc-200">Match rate</p>
-        <p className="font-mono text-xs text-zinc-500">
+        <p className="text-sm font-semibold text-[#1d1d1f]">Match rate</p>
+        <p className="font-mono text-xs text-[#86868b]">
           {pct >= 0.9
             ? "Target met"
             : pct >= 0.7
