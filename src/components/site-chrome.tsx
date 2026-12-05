@@ -32,6 +32,7 @@ const NAV_LINKS = [
   { href: "/#product", label: "Product" },
   { href: "/#how", label: "How it works" },
   { href: "/#explainability", label: "Explainability" },
+  { href: "/finance", label: "Finance" },
   { href: "/about", label: "About" },
 ];
 

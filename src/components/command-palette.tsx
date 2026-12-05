@@ -24,6 +24,7 @@ export function CommandPalette({
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [jobs, setJobs] = useState<PaletteJob[]>([]);
+  const [financeJobs, setFinanceJobs] = useState<PaletteJob[]>([]);
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -36,11 +37,21 @@ export function CommandPalette({
       .then((res) => (res.ok ? (res.json() as Promise<PaletteJob[]>) : []))
       .then(setJobs)
       .catch(() => setJobs([]));
+    fetch("/api/finance/jobs")
+      .then((res) => (res.ok ? (res.json() as Promise<PaletteJob[]>) : []))
+      .then((items) => setFinanceJobs(items))
+      .catch(() => setFinanceJobs([]));
   }, [open]);
 
   const items = useMemo(() => {
     const actions = [
       { key: "act-dash", label: "Dashboard", hint: "All reconciliations", href: "/dashboard" },
+      {
+        key: "act-finance-new",
+        label: "New finance import",
+        hint: "Statements → insights",
+        href: "/finance",
+      },
       {
         key: "act-new",
         label: "New reconciliation",
@@ -49,19 +60,25 @@ export function CommandPalette({
       },
       { key: "act-about", label: "About Oracl", hint: "Mission & principles", href: "/about" },
     ];
+    const financeItems = financeJobs.map((j) => ({
+      key: `fin-job-${j.job_id}`,
+      label: j.name,
+      hint: `finance job · ${j.status.replace("_", " ")}`,
+      href: `/finance/${j.job_id}`,
+    }));
     const jobItems = jobs.map((j) => ({
       key: `job-${j.job_id}`,
       label: j.name,
       hint: `job · ${j.status.replace("_", " ")}`,
       href: `/jobs/${j.job_id}`,
     }));
-    const all = [...actions, ...jobItems];
+    const all = [...actions, ...financeItems, ...jobItems];
     if (!query) return all;
     const q = query.toLowerCase();
     return all.filter(
       (i) => i.label.toLowerCase().includes(q) || i.hint.toLowerCase().includes(q),
     );
-  }, [jobs, query]);
+  }, [jobs, financeJobs, query]);
 
   useEffect(() => {
     setCursor(0);

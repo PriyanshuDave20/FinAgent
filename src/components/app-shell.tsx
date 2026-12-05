@@ -46,6 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav className="mt-4 flex-1 space-y-1 px-3">
           <SidebarLink href="/dashboard" glyph="▤" label="Dashboard" active />
+          <SidebarLink href="/finance" glyph="✦" label="Finance" />
           <SidebarLink href="/about" glyph="◎" label="About" />
         </nav>
 
