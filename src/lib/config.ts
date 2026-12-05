@@ -32,6 +32,26 @@ export const config = {
    * of via after(). Useful for tests and deterministic local runs.
    */
   inlineRun: process.env.INLINE_RUN === "1",
+
+  // --- finance suite -----------------------------------------------------
+  /** Share of net business income suggested for the tax set-aside. */
+  taxSetAsideRate: num(process.env.TAX_SET_ASIDE_RATE, 0.25),
+  /** Charges within this many days and the same amount are duplicate suspects. */
+  duplicateWindowDays: num(process.env.DUPLICATE_WINDOW_DAYS, 3),
+  /** Recurrences required before a merchant counts as a subscription. */
+  subscriptionMinOccurrences: num(process.env.SUBSCRIPTION_MIN_OCCURRENCES, 3),
+  /** Months of cash-flow projection (trend-based). */
+  forecastMonths: num(process.env.FORECAST_MONTHS, 3),
+  /** A charge at least this many times the merchant's median is "unusual". */
+  unusualRatio: num(process.env.UNUSUAL_RATIO, 2.5),
+  /**
+   * Optional. When set, the finance copilot falls back to Claude for
+   * questions the deterministic rule engine can't answer. Never required —
+   * the copilot is fully functional without it.
+   */
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
+  /** Model used for the optional copilot fallback. */
+  anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-opus-4-6",
 };
 
 export type Config = typeof config;

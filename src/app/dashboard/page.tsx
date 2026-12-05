@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getMemory } from "@/lib/memory";
 import { AppShell } from "@/components/app-shell";
 import { UploadForm } from "@/components/upload-form";
@@ -90,9 +91,17 @@ export default async function DashboardPage() {
               auditable report with exceptions for human review.
             </p>
           </div>
-          <p className="hidden shrink-0 font-mono text-[11px] text-faint lg:block">
-            Press <kbd>⌘K</kbd> to jump anywhere
-          </p>
+          <div className="flex shrink-0 items-center gap-3">
+            <Link
+              href="/finance"
+              className="rounded-full border border-line-2 bg-white/[0.03] px-4 py-1.5 text-xs text-fg transition-colors hover:bg-white/[0.07]"
+            >
+              ✦ Finance copilot
+            </Link>
+            <p className="hidden font-mono text-[11px] text-faint lg:block">
+              Press <kbd>⌘K</kbd> to jump anywhere
+            </p>
+          </div>
         </header>
 
         {/* KPI row */}

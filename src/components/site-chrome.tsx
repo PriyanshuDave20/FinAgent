@@ -32,6 +32,7 @@ const NAV_LINKS = [
   { href: "/#product", label: "Product" },
   { href: "/#how", label: "How it works" },
   { href: "/#explainability", label: "Explainability" },
+  { href: "/finance", label: "Finance" },
   { href: "/about", label: "About" },
 ];
 
@@ -56,7 +57,7 @@ export function SiteNav() {
           </Link>
           <Link
             href="/dashboard"
-            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_40px_-8px_rgba(61,139,255,.6)] transition-colors hover:bg-btn-hover"
+            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_6px_24px_-10px_rgba(61,139,255,.45)] transition-colors hover:bg-btn-hover"
           >
             Start reconciling
           </Link>

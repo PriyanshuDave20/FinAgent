@@ -61,7 +61,8 @@ body {
   backdrop-filter: blur(12px);
 }
 
-/* Aurora: blurred radial glows behind hero/CTA sections */
+/* Aurora: blurred radial glows behind hero/CTA sections (kept subtle so
+   text on top always stays readable) */
 .aurora {
   position: relative;
   isolation: isolate;
@@ -73,18 +74,18 @@ body {
   height: 720px;
   z-index: -1;
   background:
-    radial-gradient(40% 50% at 30% 30%, rgba(61, 139, 255, 0.28), transparent 70%),
-    radial-gradient(35% 45% at 75% 20%, rgba(110, 231, 255, 0.16), transparent 70%),
-    radial-gradient(50% 50% at 50% 80%, rgba(124, 58, 237, 0.12), transparent 70%);
-  filter: blur(20px);
+    radial-gradient(40% 50% at 30% 30%, rgba(61, 139, 255, 0.16), transparent 70%),
+    radial-gradient(35% 45% at 75% 20%, rgba(110, 231, 255, 0.1), transparent 70%),
+    radial-gradient(50% 50% at 50% 80%, rgba(124, 58, 237, 0.07), transparent 70%);
+  filter: blur(28px);
   pointer-events: none;
 }
 
 /* Faint 56px grid behind the hero, faded out radially */
 .grid-bg {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
 }
