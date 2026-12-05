@@ -23,7 +23,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="font-display antialiased">{children}</body>
     </html>
   );
 }

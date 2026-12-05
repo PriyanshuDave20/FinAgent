@@ -136,15 +136,36 @@ export async function GET() {
   const memory = getMemory();
   const workflows = await memory.listWorkflows();
   return Response.json(
-    workflows.map((w) => ({
-      job_id: w.job_id,
-      name: w.name,
-      status: w.status,
-      created_at: w.created_at,
-      match_rate:
-        typeof w.context["match_rate"] === "number"
-          ? (w.context["match_rate"] as number)
-          : 0.0,
-    })),
+    workflows.map((w) => {
+      const job = w.context["job"] as
+        | { name?: unknown; period_start?: unknown; period_end?: unknown }
+        | undefined;
+      const exceptions = Array.isArray(w.context["exceptions"])
+        ? (w.context["exceptions"] as Array<{ amount?: unknown; status?: unknown }>)
+        : [];
+      const open = exceptions.filter((e) => (e.status ?? "open") === "open");
+      const unreconciledUsd = open.reduce(
+        (sum, e) => sum + Math.abs(Number(e.amount ?? 0) || 0),
+        0,
+      );
+
+      return {
+        job_id: w.job_id,
+        name:
+          typeof job?.name === "string" ? job.name : w.name,
+        period:
+          typeof job?.period_start === "string" && typeof job?.period_end === "string"
+            ? { start: job.period_start, end: job.period_end }
+            : null,
+        status: w.status,
+        created_at: w.created_at,
+        match_rate:
+          typeof w.context["match_rate"] === "number"
+            ? (w.context["match_rate"] as number)
+            : 0.0,
+        exceptions_count: exceptions.length,
+        unreconciled_usd: unreconciledUsd,
+      };
+    }),
   );
 }

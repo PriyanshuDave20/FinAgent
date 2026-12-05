@@ -28,32 +28,83 @@ const LEDGER_ROWS: Array<{
 function tierClass(tier: Tier): string {
   switch (tier) {
     case "HIGH":
-      return "text-green-700";
+      return "text-ok";
     case "LOW":
-      return "text-amber-700";
+      return "text-warn";
     case "UNMATCHED":
-      return "text-red-600";
+      return "text-bad";
   }
 }
 
 const STATS = [
-  { k: "10", label: "WORKFLOW NODES" },
-  { k: "5", label: "FIELDS SCORED" },
-  { k: "3", label: "MAX REVISION LOOPS" },
-  { k: "90%", label: "TARGET MATCH RATE" },
+  { k: "10", label: "workflow nodes per run" },
+  { k: "5", label: "fields scored per match" },
+  { k: "3", label: "max revision loops" },
+  { k: "90%", label: "target match rate" },
 ];
 
-const NODES: Array<{ name: string; desc: string; loop?: boolean }> = [
-  { name: "initialize", desc: "Boots the eight-step run and loads long-term memory." },
-  { name: "extract_bank", desc: "Parses uploaded PDF statements into typed transactions." },
-  { name: "extract_erp", desc: "Pulls the ERP ledger entries for the period." },
-  { name: "match", desc: "Scores every bank/ERP pair with weighted field scoring." },
-  { name: "validate", desc: "Computes the match rate — revise, or proceed." },
-  { name: "revise", desc: "Learns new rules — weekend offsets, rounded amounts — then loops back to match.", loop: true },
-  { name: "detect_exceptions", desc: "Classifies unmatched and suspicious items by severity." },
-  { name: "generate_report", desc: "Assembles the audit-ready summary." },
-  { name: "recommend", desc: "Produces prioritized next actions per exception." },
-  { name: "update_memory", desc: "Persists learned rules and patterns for the next run." },
+const FEATURES = [
+  {
+    glyph: "⇄",
+    title: "Weighted match scoring",
+    body: "Amount, date, reference, counterparty and description are scored field by field, then blended by the weights of the active match rule.",
+  },
+  {
+    glyph: "↺",
+    title: "Bounded self-revision",
+    body: "When the match rate falls short, the agent derives new rules — weekend offsets, rounded amounts — and loops. At most three times, then it hands off.",
+  },
+  {
+    glyph: "✦",
+    title: "Deterministic by design",
+    body: "No LLM anywhere in the loop. Same inputs produce the same matches, every single time — which is exactly what an audit wants.",
+  },
+  {
+    glyph: "⌨",
+    title: "One inbox for exceptions",
+    body: "Everything the agent couldn't confidently match lands in a severity-ranked inbox, with the bank and ERP context side by side.",
+  },
+  {
+    glyph: "▤",
+    title: "PDF statements in",
+    body: "Upload bank statement PDFs directly. Text extraction, ordered date parsing and categorization happen server-side — no spreadsheet surgery.",
+  },
+  {
+    glyph: "◎",
+    title: "Audit-ready reports",
+    body: "Rule performance, prioritized recommendations, and a step-by-step trail of every node the run passed through. Replayable, field by field.",
+  },
+];
+
+const STEPS = [
+  {
+    n: "01",
+    title: "Upload",
+    body: "Drop in statement PDFs and name the period. The agent boots, loads its long-term memory, and starts extracting transactions.",
+  },
+  {
+    n: "02",
+    title: "Reconcile",
+    body: "Ten nodes run in sequence: extract, categorize, match, validate. When the match rate falls short of target, the agent rewrites its own rules and loops — bounded, always.",
+  },
+  {
+    n: "03",
+    title: "Review",
+    body: "You get an exception inbox ranked by severity, with bank and ERP context side by side and a recommended action per item. Three steps. One of them is yours.",
+  },
+];
+
+const PIPELINE_NODES = [
+  "initialize",
+  "extract_bank",
+  "extract_erp",
+  "match",
+  "validate",
+  "revise",
+  "detect_exceptions",
+  "generate_report",
+  "recommend",
+  "update_memory",
 ];
 
 const SCORE_ROWS = [
@@ -63,6 +114,16 @@ const SCORE_ROWS = [
   { field: "counterparty", detail: "1.00 case-insensitive equal · 0.70 substring" },
   { field: "description", detail: "word-level Jaccard similarity" },
 ];
+
+const COMPARE_ROWS = [
+  { feature: "Time per close", sheet: "Days", oracl: "Minutes" },
+  { feature: "Learned patterns", sheet: "Forgotten monthly", oracl: "Persist and compound" },
+  { feature: "Exception triage", sheet: "Scroll and pray", oracl: "Severity-ranked inbox" },
+  { feature: "Audit trail", sheet: "None", oracl: "Every score, every step" },
+  { feature: "Consistency", sheet: "Depends who ran it", oracl: "Deterministic" },
+];
+
+const PARTNERS = ["CHASE", "BOFA", "AMEX", "WELLS FARGO", "NETSUITE", "QUICKBOOKS", "XERO"];
 
 /* ------------------------------------------------------------------ */
 /* Founders. Drop public/founders/<slug>.jpg (or .png/.webp) and the   */
@@ -100,113 +161,193 @@ function founderPhoto(slug: string): string | null {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-xs font-semibold tracking-[0.25em] text-[#0066cc]">
+    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-brand">
       {children}
     </p>
   );
 }
 
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+function SectionHeading({
+  eyebrow,
+  title,
+  sub,
+}: {
+  eyebrow: string;
+  title: string;
+  sub?: string;
+}) {
   return (
-    <div className="reveal space-y-3">
+    <div className="reveal mx-auto max-w-2xl text-center">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="max-w-2xl text-3xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
         {title}
       </h2>
+      {sub && (
+        <p className="mt-4 text-base leading-relaxed text-dim">{sub}</p>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------- hero ---------------------------------- */
+
+function ProductShot() {
+  return (
+    <div className="reveal mx-auto mt-16 max-w-5xl">
+      <div className="glow-border glass overflow-hidden rounded-2xl shadow-[0_40px_120px_-30px_rgba(61,139,255,.45)]">
+        {/* window chrome */}
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          </div>
+          <span className="font-mono text-[11px] text-faint">
+            oracl · match engine — june close
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-soft-brand">
+            live
+          </span>
+        </div>
+
+        <div className="grid gap-0 md:grid-cols-[1fr_240px]">
+          {/* ledger */}
+          <div className="font-mono text-[11px] sm:text-xs">
+            <div className="grid grid-cols-[3.2rem_5.6rem_1fr_4.6rem] gap-x-3 border-b border-line px-4 py-2 text-[10px] uppercase tracking-[0.18em] text-faint">
+              <span>Date</span>
+              <span className="text-right">Amount</span>
+              <span>Description</span>
+              <span className="text-right">Score</span>
+            </div>
+            {LEDGER_ROWS.map((r, i) => (
+              <div
+                key={r.date + r.desc}
+                className="row-in grid grid-cols-[3.2rem_5.6rem_1fr_4.6rem] items-baseline gap-x-3 border-b border-white/[0.04] px-4 py-2.5 last:border-b-0"
+                style={{ animationDelay: `${i * 120}ms` }}
+              >
+                <span className="text-faint">{r.date}</span>
+                <span className="text-right tabular-nums text-fg">{r.amount}</span>
+                <span className="flex min-w-0 items-baseline gap-2 truncate">
+                  <span className="truncate text-dim">{r.desc}</span>
+                  <span className="shrink-0 text-faint">→ {r.erp}</span>
+                </span>
+                <span className={`text-right font-semibold tabular-nums ${tierClass(r.tier)}`}>
+                  {r.tier === "UNMATCHED" ? "UNMATCHED" : `${r.score} ${r.tier}`}
+                </span>
+              </div>
+            ))}
+            <div className="flex items-center justify-between px-4 py-3 text-faint">
+              <span>
+                match_rate <span className="font-semibold text-fg">83.3%</span>
+                {" · "}revisions <span className="font-semibold text-fg">1/3</span>
+              </span>
+              <span className="font-semibold text-ok">
+                RECONCILED<span className="caret">▍</span>
+              </span>
+            </div>
+          </div>
+
+          {/* agent side panel */}
+          <div className="border-t border-line p-4 md:border-l md:border-t-0">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+              Agent
+            </p>
+            <div className="mt-3 rounded-2xl rounded-bl-md bg-brand/20 p-3 text-xs leading-relaxed text-fg">
+              Agent handed off to you: 2 exceptions need review — wire VENDOR PMT
+              has no ERP match.
+              <span className="caret text-brand">▍</span>
+            </div>
+            <dl className="mt-4 space-y-2.5 font-mono text-[11px]">
+              {[
+                ["match_rate", "83.3%", "text-fg"],
+                ["exceptions", "2", "text-warn"],
+                ["revision_loops", "1/3", "text-fg"],
+                ["high_confidence", "4", "text-ok"],
+              ].map(([k, v, c]) => (
+                <div key={k} className="flex items-center justify-between">
+                  <dt className="text-faint">{k}</dt>
+                  <dd className={`tabular-nums ${c}`}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-8 flex flex-col items-center gap-3">
+        <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+          Works with exports from
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-dim/70">
+          {PARTNERS.map((p) => (
+            <span key={p}>{p}</span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
 function Hero() {
   return (
-    <section className="ledger-bg">
-      <div className="mx-auto grid max-w-6xl gap-14 px-6 pb-24 pt-20 sm:pt-28 lg:grid-cols-12">
-        <div className="flex flex-col justify-center lg:col-span-7">
-          <Eyebrow>FINOPS RECONCILIATION AGENT</Eyebrow>
-          <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-[#1d1d1f] sm:text-6xl lg:text-7xl">
-            Bank statements in.
+    <section className="aurora grid-bg">
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-24 text-center sm:pt-32">
+        <div className="mx-auto max-w-3xl">
+          <a
+            href="#how"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] py-1 pl-1 pr-3.5 text-xs text-dim transition-colors hover:border-brand/40 hover:text-fg"
+          >
+            <span className="rounded-full bg-brand/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-soft-brand">
+              New
+            </span>
+            Bounded self-revision loop is live
+          </a>
+          <h1 className="mt-8 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
+            <span className="text-gradient">Close the books</span>
             <br />
-            <span className="text-[#86868b]">Audit-ready books out.</span>
+            <span className="text-fg">in minutes, not days.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-base font-normal leading-relaxed text-[#6e6e73] sm:text-lg">
-            Oracl reconciles uploaded bank statements against your ERP
-            ledger — deterministically. Weighted field scoring, a bounded
-            self-revision loop, and an exception report a human can act on at
-            the end. No black box.
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-dim sm:text-lg">
+            Oracl reads your bank statements, matches every transaction against
+            your ERP ledger, and hands you a prioritized exception list —
+            deterministically, with every score on the record.
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/dashboard"
-              className="rounded-full bg-[#0066cc] px-7 py-3 font-mono text-sm font-semibold tracking-wider text-white transition-colors hover:bg-[#0077ed]"
+              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_40px_-8px_rgba(61,139,255,.6)] transition-colors hover:bg-btn-hover"
             >
-              OPEN THE DASHBOARD →
+              ▶ Start reconciling
             </Link>
             <a
-              href="#workflow"
-              className="rounded-full border border-[#d2d2d7] px-7 py-3 font-mono text-sm font-normal tracking-wider text-[#1d1d1f] transition-colors hover:border-[#86868b]"
+              href="#how"
+              className="rounded-full border border-line-2 bg-white/[0.03] px-6 py-3 text-sm text-fg transition-colors hover:bg-white/[0.07]"
             >
-              SEE THE PIPELINE
+              See how it works
             </a>
           </div>
+          <p className="mt-5 font-mono text-[11px] text-faint">
+            No API keys · No LLM · Every decision auditable
+          </p>
         </div>
-
-        {/* Ledger panel */}
-        <div className="reveal flex items-center lg:col-span-5">
-          <div className="w-full overflow-hidden rounded-2xl border border-[#e0e0e0] bg-white font-mono text-[11px] sm:text-xs">
-            <div className="flex items-center justify-between border-b border-[#f0f0f0] px-4 py-3 text-[#86868b]">
-              <span className="font-semibold tracking-widest">MATCH ENGINE</span>
-              <span>2024-01 · CHECKING-001</span>
-            </div>
-            <div className="grid grid-cols-[3.2rem_5.6rem_1fr_3.4rem] gap-x-3 border-b border-[#f0f0f0] px-4 py-2 text-[#86868b]">
-              <span>DATE</span>
-              <span className="text-right">AMOUNT</span>
-              <span className="truncate">DESCRIPTION</span>
-              <span className="text-right">SCORE</span>
-            </div>
-            {LEDGER_ROWS.map((r) => (
-              <div
-                key={r.date + r.desc}
-                className="grid grid-cols-[3.2rem_5.6rem_1fr_3.4rem] items-baseline gap-x-3 border-b border-[#f5f5f7] px-4 py-2.5 last:border-b-0"
-              >
-                <span className="text-[#86868b]">{r.date}</span>
-                <span className="text-right tabular-nums text-[#1d1d1f]">{r.amount}</span>
-                <span className="flex min-w-0 items-baseline gap-2 truncate">
-                  <span className="truncate text-[#6e6e73]">{r.desc}</span>
-                  <span className="shrink-0 text-[#c7c7cc]">→ {r.erp}</span>
-                </span>
-                <span className={`text-right font-semibold tabular-nums ${tierClass(r.tier)}`}>
-                  {r.tier === "UNMATCHED" ? r.tier : `${r.score} ${r.tier}`}
-                </span>
-              </div>
-            ))}
-            <div className="flex items-center justify-between border-t border-[#f0f0f0] bg-[#fafafa] px-4 py-3 text-[#86868b]">
-              <span>
-                match_rate <span className="font-semibold text-[#1d1d1f]">83.3%</span>
-                {"  "}· revisions <span className="font-semibold text-[#1d1d1f]">1/3</span>
-              </span>
-              <span className="font-semibold text-green-700">
-                COMPLETED<span className="caret">_</span>
-              </span>
-            </div>
-          </div>
-        </div>
+        <ProductShot />
       </div>
     </section>
   );
 }
 
+/* ------------------------------- stats ---------------------------------- */
+
 function Stats() {
   return (
-    <section className="border-y border-[#f0f0f0] bg-[#f5f5f7]">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-[#e0e0e0] px-6 lg:grid-cols-4">
+    <section className="border-y border-line bg-panel/40">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 divide-line px-6 lg:grid-cols-4 lg:divide-x">
         {STATS.map((s) => (
-          <div key={s.label} className="px-4 py-8 text-center lg:py-10">
-            <p className="font-mono text-3xl font-bold tabular-nums text-[#0066cc] sm:text-4xl">
+          <div key={s.label} className="px-4 py-10 text-center">
+            <p className="text-gradient text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
               {s.k}
             </p>
-            <p className="mt-2 font-mono text-[10px] tracking-[0.2em] text-[#86868b]">
-              {s.label}
-            </p>
+            <p className="mt-2 text-xs text-dim">{s.label}</p>
           </div>
         ))}
       </div>
@@ -214,97 +355,140 @@ function Stats() {
   );
 }
 
-function Workflow() {
+/* ------------------------------ features -------------------------------- */
+
+function Features() {
   return (
-    <section id="workflow" className="scroll-mt-20">
+    <section id="product" className="scroll-mt-20">
       <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
         <SectionHeading
-          eyebrow="THE PIPELINE"
-          title="One pass. Ten nodes. A loop in the middle that fixes itself."
+          eyebrow="PRODUCT"
+          title="An agent, not a dashboard."
+          sub="Oracl executes the full reconciliation workflow and shows its work. Six things it does that a spreadsheet never will."
         />
-        <p className="reveal mt-4 max-w-2xl text-sm font-normal leading-relaxed text-[#6e6e73] sm:text-base">
-          Every run is a LangGraph state machine. Nodes stream state forward;
-          when the match rate falls short of target, the validator sends the
-          run back through revision — up to three times — before the report
-          is sealed.
-        </p>
-
-        <ol className="reveal mt-14 space-y-0 border-l border-[#e0e0e0]">
-          {NODES.map((node, i) => (
-            <li key={node.name} className="relative py-4 pl-10">
-              <span
-                className={`absolute left-0 top-1/2 h-px w-6 ${
-                  node.loop ? "bg-amber-400" : "bg-[#e0e0e0]"
-                }`}
-                aria-hidden
-              />
-              <span
-                className={`absolute -left-[5px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border ${
-                  node.loop
-                    ? "border-amber-500 bg-amber-100"
-                    : "border-[#0066cc] bg-white"
-                }`}
-                aria-hidden
-              />
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-                <span className="font-mono text-xs text-[#86868b]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span
-                  className={`font-mono text-sm tracking-wide ${
-                    node.loop ? "font-semibold text-amber-700" : "font-semibold text-[#1d1d1f]"
-                  }`}
-                >
-                  {node.name}
-                  {node.loop && (
-                    <span className="ml-3 rounded-full border border-amber-300 px-2 py-0.5 text-[10px] font-normal tracking-widest text-amber-700">
-                      ↺ BACK TO MATCH
-                    </span>
-                  )}
-                </span>
-                <span className="text-sm font-normal text-[#6e6e73]">{node.desc}</span>
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div
+              key={f.title}
+              className="glass reveal rounded-2xl p-6 transition-colors hover:border-brand/30"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line-2 bg-gradient-to-br from-brand/20 to-transparent text-lg text-soft-brand">
+                {f.glyph}
               </div>
-            </li>
+              <h3 className="mt-5 text-base font-semibold text-fg">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-dim">{f.body}</p>
+            </div>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
 }
 
-function Scoring() {
+/* ---------------------------- how it works ------------------------------ */
+
+function HowItWorks() {
   return (
-    <section id="scoring" className="scroll-mt-20 border-t border-[#f0f0f0] bg-[#f5f5f7]">
+    <section id="how" className="scroll-mt-20 border-t border-line bg-panel/30">
       <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
         <SectionHeading
-          eyebrow="THE SCORING ENGINE"
-          title="Every match is a number you can audit."
+          eyebrow="HOW IT WORKS"
+          title="Three steps. One of them is yours."
+          sub="A LangGraph state machine does the tedium; you handle only what genuinely needs judgment."
         />
-        <p className="reveal mt-4 max-w-2xl text-sm font-normal leading-relaxed text-[#6e6e73] sm:text-base">
-          No neural nets, no vibes. Each bank/ERP pair is scored field by
-          field with fixed tiers, combined by the weights on the active match
-          rule, and bucketed into three confidence levels.
-        </p>
 
-        <div className="reveal mt-14 overflow-hidden rounded-2xl border border-[#e0e0e0] bg-white">
-          {SCORE_ROWS.map((row, i) => (
+        <div className="reveal mt-14 grid gap-10 md:grid-cols-3 md:gap-0">
+          {STEPS.map((s, i) => (
             <div
-              key={row.field}
-              className={`grid gap-1 px-5 py-4 sm:grid-cols-12 sm:gap-4 sm:px-6 ${
-                i > 0 ? "border-t border-[#f0f0f0]" : ""
-              }`}
+              key={s.n}
+              className={`md:px-8 ${i > 0 ? "md:border-l md:border-line" : "md:pl-0"}`}
             >
-              <span className="font-mono text-sm font-semibold text-[#0066cc] sm:col-span-3">
-                {row.field}
-              </span>
-              <span className="font-mono text-xs font-normal leading-relaxed text-[#6e6e73] sm:col-span-9 sm:text-sm">
-                {row.detail}
-              </span>
+              <p className="font-mono text-sm font-semibold text-brand">{s.n}</p>
+              <h3 className="mt-3 text-xl font-semibold text-fg">{s.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-dim">{s.body}</p>
             </div>
           ))}
-          <div className="border-t border-[#f0f0f0] bg-[#fafafa] px-5 py-4 font-mono text-[11px] font-normal leading-relaxed text-[#86868b] sm:px-6">
-            weighted per match rule · thresholded at 0.70 · tiers: HIGH ≥ 0.95
-            · MEDIUM ≥ 0.85 · LOW ≥ 0.70
+        </div>
+
+        <div className="glass reveal mt-16 rounded-2xl p-5 sm:p-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+            Under the hood
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            {PIPELINE_NODES.map((node, i) => (
+              <span key={node} className="flex items-center gap-2">
+                {i > 0 && <span className="text-faint">→</span>}
+                <span
+                  className={`rounded-lg border px-2.5 py-1 ${
+                    node === "revise"
+                      ? "border-warn/30 bg-warn/10 text-warn"
+                      : "border-line bg-white/[0.03] text-dim"
+                  }`}
+                >
+                  {node}
+                </span>
+              </span>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-faint">
+            The <span className="text-warn">revise</span> loop returns to match
+            until the target match rate is met — or three attempts are spent.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------- explainability ----------------------------- */
+
+function Explainability() {
+  return (
+    <section id="explainability" className="scroll-mt-20 border-t border-line">
+      <div className="mx-auto grid max-w-6xl gap-14 px-6 py-24 sm:py-32 lg:grid-cols-2">
+        <div className="reveal">
+          <Eyebrow>EXPLAINABILITY</Eyebrow>
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
+            Every match is a number you can audit.
+          </h2>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-dim">
+            No neural nets, no vibes. Each bank/ERP pair is scored field by
+            field with fixed tiers, combined by the weights on the active match
+            rule, and bucketed into three confidence levels. Auditors can
+            replay any job, field by field.
+          </p>
+          <div className="glass mt-8 rounded-xl p-4 font-mono text-xs leading-relaxed text-dim">
+            <pre className="overflow-x-auto whitespace-pre">{`{
+  bank_txn:  "#4489 AWS CLOUD SVC  $412.88",
+  erp_entry: "INV-2024-0189        $412.88",
+  score: 0.95, tier: "HIGH", rule: "exact_match",
+  breakdown: { amount: 1.0, date: 1.0,
+               reference: 0.8, description: 0.7 }
+}`}</pre>
+          </div>
+        </div>
+
+        <div className="reveal self-center">
+          <div className="glass overflow-hidden rounded-2xl">
+            {SCORE_ROWS.map((row, i) => (
+              <div
+                key={row.field}
+                className={`grid gap-1 px-5 py-4 sm:grid-cols-12 sm:gap-4 ${
+                  i > 0 ? "border-t border-white/[0.04]" : ""
+                }`}
+              >
+                <span className="font-mono text-sm font-semibold text-brand sm:col-span-4">
+                  {row.field}
+                </span>
+                <span className="font-mono text-xs leading-relaxed text-dim sm:col-span-8">
+                  {row.detail}
+                </span>
+              </div>
+            ))}
+            <div className="border-t border-white/[0.04] px-5 py-4 font-mono text-[11px] leading-relaxed text-faint">
+              weighted per match rule · thresholded at 0.70 · tiers: HIGH ≥ 0.95
+              · MEDIUM ≥ 0.85 · LOW ≥ 0.70
+            </div>
           </div>
         </div>
       </div>
@@ -312,51 +496,77 @@ function Scoring() {
   );
 }
 
+/* ------------------------------- compare -------------------------------- */
+
+function Compare() {
+  return (
+    <section className="border-t border-line bg-panel/30">
+      <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+        <SectionHeading eyebrow="COMPARE" title="The same job, side by side." />
+        <div className="glass reveal mx-auto mt-14 max-w-3xl overflow-hidden rounded-2xl">
+          <div className="grid grid-cols-3 border-b border-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em]">
+            <span className="text-faint">Capability</span>
+            <span className="text-faint">Spreadsheet</span>
+            <span className="text-brand">Oracl</span>
+          </div>
+          {COMPARE_ROWS.map((row, i) => (
+            <div
+              key={row.feature}
+              className={`grid grid-cols-3 gap-2 px-5 py-4 text-sm ${
+                i > 0 ? "border-t border-white/[0.04]" : ""
+              }`}
+            >
+              <span className="text-fg">{row.feature}</span>
+              <span className="text-faint">{row.sheet}</span>
+              <span className="text-fg">{row.oracl}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------- founders ------------------------------- */
+
 function Founders() {
   return (
-    <section id="founders" className="scroll-mt-20">
+    <section id="founders" className="scroll-mt-20 border-t border-line">
       <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
         <SectionHeading
           eyebrow="THE PEOPLE BEHIND ORACL"
           title="Built by two people who couldn't accept the status quo."
         />
-        <div className="mt-14 mx-auto max-w-3xl space-y-6">
+        <div className="mx-auto mt-14 grid max-w-4xl gap-4 sm:grid-cols-2">
           {FOUNDERS.map((f) => {
             const photo = founderPhoto(f.slug);
             return (
-              <div
-                key={f.slug}
-                className="flex flex-col items-start gap-6 rounded-2xl border border-[#e0e0e0] bg-white p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8"
-              >
+              <div key={f.slug} className="glass reveal rounded-2xl p-6 sm:p-7">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={photo}
                     alt={f.name}
-                    className="h-28 w-28 shrink-0 rounded-full border border-[#e0e0e0] object-cover"
+                    className="h-16 w-16 rounded-full border border-line-2 object-cover"
                   />
                 ) : (
-                  <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 font-mono text-2xl font-bold tracking-widest text-[#0066cc]">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand/15 font-mono text-lg font-semibold tracking-widest text-soft-brand">
                     {f.initials}
                   </div>
                 )}
-                <div>
-                  <h3 className="text-lg font-semibold text-[#1d1d1f]">{f.name}</h3>
-                  <p className="mt-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#0066cc]">
-                    {f.role}
-                  </p>
-                  <p className="mt-3 text-sm font-normal leading-relaxed text-[#6e6e73]">
-                    {f.bio}
-                  </p>
-                  <a
-                    href={f.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-4 inline-block font-mono text-xs font-semibold tracking-widest text-[#0066cc] transition-colors hover:text-[#0077ed]"
-                  >
-                    LINKEDIN ↗
-                  </a>
-                </div>
+                <h3 className="mt-5 text-lg font-semibold text-fg">{f.name}</h3>
+                <p className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">
+                  {f.role}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-dim">{f.bio}</p>
+                <a
+                  href={f.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-block font-mono text-xs text-soft-brand transition-colors hover:text-fg"
+                >
+                  LinkedIn ↗
+                </a>
               </div>
             );
           })}
@@ -366,23 +576,35 @@ function Founders() {
   );
 }
 
+/* --------------------------------- cta ----------------------------------- */
+
 function Cta() {
   return (
-    <section className="border-t border-[#f0f0f0] bg-[#f5f5f7]">
+    <section className="aurora border-t border-line">
       <div className="reveal mx-auto max-w-6xl px-6 py-28 text-center sm:py-36">
-        <h2 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-[#1d1d1f] sm:text-5xl">
-          Point it at a statement.
+        <h2 className="mx-auto max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+          <span className="text-gradient">Point it at a statement.</span>
+          <br />
+          <span className="text-fg">Get audit-ready books back.</span>
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-base font-normal text-[#6e6e73]">
+        <p className="mx-auto mt-5 max-w-xl text-base text-dim">
           Upload a PDF, get a reconciled ledger with exceptions, priorities,
           and an audit trail — in seconds.
         </p>
-        <Link
-          href="/dashboard"
-          className="mt-10 inline-block rounded-full bg-[#0066cc] px-8 py-4 font-mono text-sm font-semibold tracking-wider text-white transition-colors hover:bg-[#0077ed]"
-        >
-          OPEN THE DASHBOARD →
-        </Link>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <Link
+            href="/dashboard"
+            className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_40px_-8px_rgba(61,139,255,.6)] transition-colors hover:bg-btn-hover"
+          >
+            ▶ Start reconciling
+          </Link>
+          <Link
+            href="/about"
+            className="rounded-full border border-line-2 bg-white/[0.03] px-6 py-3 text-sm text-fg transition-colors hover:bg-white/[0.07]"
+          >
+            Read the mission
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -390,13 +612,15 @@ function Cta() {
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white font-display text-[#1d1d1f]">
+    <div className="min-h-screen font-display text-fg">
       <SiteNav />
       <main>
         <Hero />
         <Stats />
-        <Workflow />
-        <Scoring />
+        <Features />
+        <HowItWorks />
+        <Explainability />
+        <Compare />
         <Founders />
         <Cta />
       </main>

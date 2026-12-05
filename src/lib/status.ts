@@ -4,6 +4,9 @@
  */
 import { getMemory } from "@/lib/memory";
 import type {
+  BankTransaction,
+  ERPEntry,
+  MatchResult,
   Recommendation,
   ReconciliationReport,
 } from "@/lib/models/reconciliation";
@@ -21,6 +24,11 @@ export interface JobStatusPayload {
   exceptions_count: number;
   report: ReconciliationReport | Record<string, unknown> | null;
   recommendations: Recommendation[];
+  /** Per-bank-transaction match outcomes, for the matched-ledger view. */
+  matches: MatchResult[];
+  /** Extracted sides, for resolving ledger rows to descriptions/amounts. */
+  bank_transactions: BankTransaction[];
+  erp_entries: ERPEntry[];
   workflow_steps: JobStepStatus[];
   /** Present when the run failed before results were persisted. */
   error?: string;
@@ -46,6 +54,15 @@ export async function getJobStatus(
     exceptions_count: Array.isArray(exceptions) ? exceptions.length : 0,
     report: (workflow.context["report"] as ReconciliationReport) ?? null,
     recommendations: (workflow.context["recommendations"] as Recommendation[]) ?? [],
+    matches: Array.isArray(workflow.context["match_results"])
+      ? (workflow.context["match_results"] as MatchResult[])
+      : [],
+    bank_transactions: Array.isArray(workflow.context["bank_transactions"])
+      ? (workflow.context["bank_transactions"] as BankTransaction[])
+      : [],
+    erp_entries: Array.isArray(workflow.context["erp_entries"])
+      ? (workflow.context["erp_entries"] as ERPEntry[])
+      : [],
     workflow_steps: workflow.steps.map((s) => ({
       name: s.name,
       status: s.status,

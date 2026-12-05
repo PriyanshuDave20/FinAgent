@@ -1,44 +1,56 @@
 import type { JobStepStatus } from "@/lib/status";
 
-const STEP_ICONS: Record<string, string> = {
-  pending: "○",
-  running: "◐",
-  completed: "●",
-  failed: "✗",
-  skipped: "—",
-  needs_review: "?",
+/**
+ * Vertical workflow timeline (theme.md audit-trail style): a hairline spine,
+ * state-colored markers (✓ done, pulsing dot on the current step, ✕ failed),
+ * mono step names and dim output payloads.
+ */
+
+const STATUS_TEXT: Record<string, string> = {
+  pending: "text-faint",
+  running: "text-soft-brand",
+  completed: "text-ok",
+  failed: "text-bad",
+  skipped: "text-faint",
+  needs_review: "text-warn",
 };
 
-const STEP_COLORS: Record<string, string> = {
-  pending: "text-gray-400",
-  running: "text-amber-600",
-  completed: "text-green-600",
-  failed: "text-red-600",
-  skipped: "text-gray-400",
-  needs_review: "text-[#0066cc]",
-};
+function Marker({ status }: { status: string }) {
+  if (status === "completed" || status === "skipped") {
+    return <span className={`text-xs ${status === "skipped" ? "text-faint" : "text-ok"}`}>✓</span>;
+  }
+  if (status === "failed") {
+    return <span className="text-xs text-bad">✕</span>;
+  }
+  if (status === "running") {
+    return <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />;
+  }
+  return <span className="h-1.5 w-1.5 rounded-full border border-line-2" aria-hidden />;
+}
 
 export function WorkflowTimeline({ steps }: { steps: JobStepStatus[] }) {
   return (
-    <ol className="space-y-2">
-      {steps.map((step) => (
-        <li key={step.name} className="flex items-start gap-3 font-mono text-sm">
-          <span className={`mt-0.5 ${STEP_COLORS[step.status] ?? "text-gray-400"}`}>
-            {STEP_ICONS[step.status] ?? "○"}
+    <ol className="relative space-y-4 border-l border-line pl-6">
+      {steps.map((step, i) => (
+        <li
+          key={step.name}
+          className="row-in relative"
+          style={{ animationDelay: `${Math.min(i, 8) * 90}ms` }}
+        >
+          <span className="absolute -left-[27px] top-1 flex h-4 w-4 items-center justify-center">
+            <Marker status={step.status} />
           </span>
-          <div className="min-w-0">
-            <p className="text-[#1d1d1f]">
-              {step.name}{" "}
-              <span className={`text-xs ${STEP_COLORS[step.status] ?? "text-[#86868b]"}`}>
-                ({step.status})
-              </span>
-            </p>
-            {Object.keys(step.output).length > 0 && (
-              <pre className="mt-1 overflow-x-auto rounded-xl border border-[#f0f0f0] bg-[#fafafa] px-2 py-1 text-xs text-[#6e6e73]">
-                {JSON.stringify(step.output)}
-              </pre>
-            )}
-          </div>
+          <p className="font-mono text-sm">
+            <span className="text-fg">{step.name}</span>{" "}
+            <span className={`text-xs ${STATUS_TEXT[step.status] ?? "text-faint"}`}>
+              ({step.status})
+            </span>
+          </p>
+          {Object.keys(step.output).length > 0 && (
+            <pre className="mt-1.5 overflow-x-auto rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] text-dim">
+              {JSON.stringify(step.output)}
+            </pre>
+          )}
         </li>
       ))}
     </ol>
