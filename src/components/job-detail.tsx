@@ -3,18 +3,26 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { JobStatusPayload } from "@/lib/status";
-import type { ExceptionItem, ReconciliationReport } from "@/lib/models/reconciliation";
+import type {
+  ExceptionItem,
+  ReconciliationReport,
+  Recommendation,
+} from "@/lib/models/reconciliation";
+import { AppShell } from "@/components/app-shell";
 import { StatusBadge } from "./status-badge";
 import { MatchRateGauge } from "./match-rate-gauge";
-import { ExceptionList } from "./exception-list";
+import { ExceptionInbox } from "./exception-list";
 import { WorkflowTimeline } from "./workflow-timeline";
 
 /**
- * Job detail view. Starts with server-rendered data and polls the status API
- * while the job is still running.
+ * Job workspace. Starts with server-rendered data and polls the status API
+ * while the job is still running. Tabs: Overview · Exceptions · Audit trail.
  */
+type Tab = "overview" | "exceptions" | "audit";
+
 export function JobDetail({ initial }: { initial: JobStatusPayload }) {
   const [status, setStatus] = useState(initial);
+  const [tab, setTab] = useState<Tab>("overview");
 
   const active = status.status === "running" || status.status === "pending";
 
@@ -33,107 +41,192 @@ export function JobDetail({ initial }: { initial: JobStatusPayload }) {
 
   const report = status.report as ReconciliationReport | null;
   const exceptions = (report?.exceptions ?? []) as ExceptionItem[];
+  const recommendations = (status.recommendations ?? []) as Recommendation[];
   const summary = (report?.summary ?? {}) as Record<string, unknown>;
+  const meta = [
+    typeof summary.period === "string" ? summary.period : null,
+    typeof summary.account === "string" ? summary.account : null,
+    typeof summary.entity === "string" && summary.entity !== "null"
+      ? summary.entity
+      : null,
+  ].filter(Boolean);
+
+  const tabs: Array<{ id: Tab; label: string; count?: number; warn?: boolean }> = [
+    { id: "overview", label: "Overview" },
+    { id: "exceptions", label: "Exceptions", count: exceptions.length, warn: exceptions.length > 0 },
+    { id: "audit", label: "Audit trail" },
+  ];
 
   return (
-    <div className="min-h-screen bg-white font-display text-[#1d1d1f]">
-      <header className="border-b border-[#f0f0f0]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" className="font-mono text-sm font-semibold tracking-[0.2em] text-[#1d1d1f]">
-            ORACL<span className="text-[#0066cc]">_</span>
+    <AppShell>
+      <div className="space-y-6">
+        {/* Header */}
+        <header className="space-y-3">
+          <Link
+            href="/dashboard"
+            className="inline-block text-sm text-dim transition-colors hover:text-fg"
+          >
+            ← Reconciliations
           </Link>
-          <div className="flex items-center gap-6 font-mono text-xs tracking-widest text-[#6e6e73]">
-            <Link href="/dashboard" className="transition-colors hover:text-[#1d1d1f]">
-              ← ALL JOBS
-            </Link>
-            <span className="font-semibold text-[#0066cc]">DASHBOARD</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="truncate text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+              {status.job_id.slice(0, 8)}
+            </h1>
+            <StatusBadge status={status.status} />
+            <span className="rounded-md bg-brand/20 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-soft-brand">
+              Demo data
+            </span>
           </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-        <div className="flex items-center justify-between">
-          <h1 className="font-mono text-lg font-semibold tracking-tight text-[#1d1d1f]">
-            JOB {status.job_id.slice(0, 8)}
-          </h1>
-          <StatusBadge status={status.status} />
-        </div>
+          {meta.length > 0 && (
+            <p className="font-mono text-[11px] text-faint">{meta.join(" · ")}</p>
+          )}
+        </header>
 
         {status.error && (
-          <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            {status.error}
-          </p>
-        )}
-        {status.review_reason && !status.error && (
-          <p className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-            {status.review_reason}
-          </p>
+          <div className="rounded-xl border border-bad/30 bg-bad/[0.07] px-4 py-3 text-sm">
+            <span className="font-semibold text-bad">Run failed: </span>
+            <span className="text-dim">{status.error}</span>
+          </div>
         )}
 
         {active && (
-          <p className="font-mono text-xs tracking-wider text-[#86868b]">
-            RUNNING… (POLLING EVERY 3S)
-          </p>
+          <div className="glow-border glass rounded-2xl p-5 sm:p-6">
+            <div className="flex items-center gap-2">
+              <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-soft-brand">
+                Agent working
+              </p>
+              <span className="ml-auto font-mono text-[11px] text-faint">
+                polling every 3s
+              </span>
+            </div>
+            <div className="mt-4">
+              <WorkflowTimeline steps={status.workflow_steps} />
+            </div>
+          </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section className="space-y-4 rounded-2xl border border-[#e0e0e0] bg-white p-6">
-            <h2 className="text-base font-semibold text-[#1d1d1f]">Summary</h2>
-            <MatchRateGauge rate={status.match_rate} />
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {Object.entries(summary).map(([key, value]) => (
-                <div key={key}>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#86868b]">
-                    {key.replace(/_/g, " ")}
-                  </dt>
-                  <dd className="font-semibold text-[#1d1d1f]">{String(value)}</dd>
-                </div>
-              ))}
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#86868b]">
-                  exceptions
-                </dt>
-                <dd className="font-semibold text-[#1d1d1f]">
-                  {status.exceptions_count}
-                </dd>
+        {!active && (
+          <>
+            {status.review_reason && !status.error && (
+              <div className="rounded-xl border border-warn/20 bg-warn/[0.05] px-4 py-3 text-sm">
+                <span className="font-semibold text-warn">
+                  Agent handed off to you:{" "}
+                </span>
+                <span className="text-dim">{status.review_reason}</span>
               </div>
-            </dl>
-          </section>
-
-          <section className="space-y-4 rounded-2xl border border-[#e0e0e0] bg-white p-6">
-            <h2 className="text-base font-semibold text-[#1d1d1f]">Workflow steps</h2>
-            <WorkflowTimeline steps={status.workflow_steps} />
-          </section>
-
-          <section className="space-y-4 rounded-2xl border border-[#e0e0e0] bg-white p-6">
-            <h2 className="text-base font-semibold text-[#1d1d1f]">
-              Exceptions ({exceptions.length})
-            </h2>
-            <ExceptionList exceptions={exceptions} />
-          </section>
-
-          <section className="space-y-4 rounded-2xl border border-[#e0e0e0] bg-white p-6">
-            <h2 className="text-base font-semibold text-[#1d1d1f]">Recommendations</h2>
-            {status.recommendations.length === 0 ? (
-              <p className="text-sm text-[#6e6e73]">No recommendations yet.</p>
-            ) : (
-              <ul className="space-y-2">
-                {status.recommendations.map((rec) => (
-                  <li
-                    key={rec.exception_id}
-                    className="rounded-xl border border-[#f0f0f0] bg-[#fafafa] p-3 text-sm"
-                  >
-                    <p className="font-semibold text-[#1d1d1f]">{rec.action}</p>
-                    <p className="mt-1 font-mono text-xs text-[#86868b]">
-                      priority: {rec.priority} · severity: {rec.severity} · amount:{" "}
-                      {rec.amount}
-                    </p>
-                  </li>
-                ))}
-              </ul>
             )}
-          </section>
-        </div>
-      </main>
-    </div>
+
+            {/* Tabs */}
+            <div className="border-b border-line">
+              <div className="flex gap-6">
+                {tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className={`relative pb-3 text-sm transition-colors ${
+                      tab === t.id ? "text-fg" : "text-faint hover:text-dim"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      {t.label}
+                      {typeof t.count === "number" && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                            t.warn ? "bg-warn/10 text-warn" : "bg-white/[0.06] text-dim"
+                          }`}
+                        >
+                          {t.count}
+                        </span>
+                      )}
+                    </span>
+                    {tab === t.id && (
+                      <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {tab === "overview" && (
+              <div className="space-y-4">
+                <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
+                  <div className="glass flex items-center justify-center rounded-2xl p-6">
+                    <MatchRateGauge rate={status.match_rate} />
+                  </div>
+                  <div className="glass rounded-2xl p-6">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+                      Run summary
+                    </p>
+                    <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+                      {Object.entries(summary).map(([key, value]) => (
+                        <div key={key}>
+                          <dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-faint">
+                            {key.replace(/_/g, " ")}
+                          </dt>
+                          <dd className="mt-0.5 font-medium tabular-nums text-fg">
+                            {String(value)}
+                          </dd>
+                        </div>
+                      ))}
+                      <div>
+                        <dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-faint">
+                          exceptions
+                        </dt>
+                        <dd
+                          className={`mt-0.5 font-medium tabular-nums ${
+                            status.exceptions_count > 0 ? "text-warn" : "text-fg"
+                          }`}
+                        >
+                          {status.exceptions_count}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+
+                <section className="glass rounded-2xl p-6">
+                  <h2 className="text-base font-semibold text-fg">Recommendations</h2>
+                  {recommendations.length === 0 ? (
+                    <p className="mt-3 text-sm text-dim">No recommendations yet.</p>
+                  ) : (
+                    <ul className="mt-4 space-y-2">
+                      {recommendations.map((rec) => (
+                        <li
+                          key={rec.exception_id}
+                          className="row-in rounded-xl border border-line bg-white/[0.03] p-3.5"
+                        >
+                          <p className="text-sm text-fg">{rec.action}</p>
+                          <p className="mt-1 font-mono text-[11px] text-faint">
+                            priority: {rec.priority} · severity: {rec.severity} ·
+                            amount: {rec.amount}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {tab === "exceptions" && (
+              <ExceptionInbox exceptions={exceptions} recommendations={recommendations} />
+            )}
+
+            {tab === "audit" && (
+              <div className="glass rounded-2xl p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+                  Audit trail
+                </p>
+                <div className="mt-4">
+                  <WorkflowTimeline steps={status.workflow_steps} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </AppShell>
   );
 }

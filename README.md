@@ -131,7 +131,7 @@ Jobs run in the background (`after()`), so POST returns immediately. Statuses: `
 | `/dashboard` | Job list with live status polling (3 s while anything is running) |
 | `/jobs/{id}` | Match-rate gauge, exceptions by severity, workflow timeline, recommendations |
 
-The UI follows an Apple-flavored design system: single royal-blue accent `#0066cc`, hairline dividers, pill CTAs, no shadows, weight ladder 400/600/700.
+The UI follows a dark developer-tool design system (see `theme.md`): near-black canvas, glass cards, one electric-blue accent with a cyan gradient, monospace micro-labels, big tight-tracked display headings, and soft blue glows.
 
 ## Project structure
 

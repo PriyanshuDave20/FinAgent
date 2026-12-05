@@ -10,6 +10,19 @@ export interface JobListItem {
   status: string;
   created_at: string;
   match_rate: number;
+  exceptions_count?: number;
+  unreconciled_usd?: number;
+  period?: { start: string; end: string } | null;
+}
+
+function relativeTime(iso: string): string {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
 }
 
 export function JobList({ initialJobs }: { initialJobs: JobListItem[] }) {
@@ -34,47 +47,76 @@ export function JobList({ initialJobs }: { initialJobs: JobListItem[] }) {
 
   if (jobs.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-[#d2d2d7] bg-[#fafafa] p-8 text-center text-sm text-[#86868b]">
+      <div className="glass rounded-2xl p-8 text-center text-sm text-dim">
         No jobs yet — upload a bank statement to get started.
-      </p>
+      </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#e0e0e0] bg-white">
+    <div className="glass overflow-hidden rounded-2xl">
       <table className="w-full text-sm">
-        <thead className="bg-[#fafafa] text-left font-mono text-[11px] uppercase tracking-[0.15em] text-[#86868b]">
-          <tr>
-            <th className="px-4 py-3 font-semibold">Job</th>
-            <th className="px-4 py-3 font-semibold">Status</th>
-            <th className="px-4 py-3 font-semibold">Match rate</th>
-            <th className="px-4 py-3 font-semibold">Created</th>
+        <thead>
+          <tr className="border-b border-line font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+            <th className="px-4 py-3 text-left font-medium">Job</th>
+            <th className="px-4 py-3 text-left font-medium">Status</th>
+            <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">
+              Match rate
+            </th>
+            <th className="hidden px-4 py-3 text-right font-medium md:table-cell">
+              Open exceptions
+            </th>
+            <th className="px-4 py-3 text-right font-medium">Created</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#f0f0f0]">
-          {jobs.map((job) => (
-            <tr key={job.job_id} className="transition-colors hover:bg-[#fafafa]">
-              <td className="px-4 py-3">
-                <Link
-                  href={`/jobs/${job.job_id}`}
-                  className="font-semibold text-[#1d1d1f] transition-colors hover:text-[#0066cc]"
-                >
-                  {job.name}
-                </Link>
-              </td>
-              <td className="px-4 py-3">
-                <StatusBadge status={job.status} />
-              </td>
-              <td className="px-4 py-3 font-mono tabular-nums text-[#1d1d1f]">
-                {job.status === "completed" || job.status === "needs_review"
-                  ? `${(job.match_rate * 100).toFixed(1)}%`
-                  : "—"}
-              </td>
-              <td className="px-4 py-3 font-mono text-xs text-[#86868b]">
-                {new Date(job.created_at).toLocaleString()}
-              </td>
-            </tr>
-          ))}
+        <tbody>
+          {jobs.map((job) => {
+            const settled =
+              job.status === "completed" || job.status === "needs_review";
+            const openExc = job.exceptions_count ?? 0;
+            return (
+              <tr
+                key={job.job_id}
+                className="row-in border-b border-white/[0.04] transition-colors last:border-b-0 hover:bg-white/[0.03]"
+              >
+                <td className="max-w-[16rem] px-4 py-3.5">
+                  <Link
+                    href={`/jobs/${job.job_id}`}
+                    className="block truncate font-medium text-fg transition-colors hover:text-soft-brand"
+                  >
+                    {job.name}
+                  </Link>
+                  {job.period && (
+                    <span className="mt-0.5 block font-mono text-[11px] text-faint">
+                      {job.period.start} → {job.period.end}
+                    </span>
+                  )}
+                </td>
+                <td className="px-4 py-3.5">
+                  <StatusBadge status={job.status} />
+                </td>
+                <td className="hidden px-4 py-3.5 text-right font-mono tabular-nums sm:table-cell">
+                  {settled ? (
+                    <span className={job.match_rate >= 0.9 ? "text-ok" : "text-warn"}>
+                      {(job.match_rate * 100).toFixed(1)}%
+                    </span>
+                  ) : (
+                    <span className="text-faint">—</span>
+                  )}
+                </td>
+                <td className="hidden px-4 py-3.5 text-right font-mono tabular-nums md:table-cell">
+                  {openExc > 0 ? (
+                    <span className="text-warn">{openExc}</span>
+                  ) : (
+                    <span className="text-faint">0</span>
+                  )}
+                </td>
+                <td className="px-4 py-3.5 text-right font-mono text-xs text-faint">
+                  {relativeTime(job.created_at)}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

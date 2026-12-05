@@ -37,7 +37,7 @@ const PRINCIPLES = [
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-xs font-semibold tracking-[0.25em] text-[#0066cc]">
+    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-brand">
       {children}
     </p>
   );
@@ -45,23 +45,25 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-white font-display text-[#1d1d1f]">
+    <div className="min-h-screen font-display text-fg">
       <SiteNav />
       <main>
         {/* Mission */}
-        <section className="ledger-bg">
-          <div className="mx-auto max-w-6xl px-6 pb-20 pt-20 sm:pt-28">
+        <section className="aurora grid-bg">
+          <div className="mx-auto max-w-6xl px-6 pb-24 pt-24 sm:pt-32">
             <Eyebrow>ABOUT ORACL</Eyebrow>
-            <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight text-[#1d1d1f] sm:text-6xl">
-              Close your books in hours, not days.
+            <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-6xl">
+              <span className="text-gradient">Close your books</span>
+              <br />
+              <span className="text-fg">in hours, not days.</span>
             </h1>
-            <p className="mt-6 max-w-2xl text-base font-normal leading-relaxed text-[#6e6e73] sm:text-lg">
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-dim sm:text-lg">
               Oracl is an autonomous reconciliation agent for finance teams. It
               reads your bank statements, matches every transaction to your ERP,
               explains every exception, and learns your business — so you never
               manually reconcile again.
             </p>
-            <p className="mt-4 max-w-2xl text-base font-normal leading-relaxed text-[#6e6e73] sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-dim sm:text-lg">
               We started with reconciliation because it&apos;s the highest-pain,
               clearest-ROI wedge in finance operations — and the first step toward
               an operating system for the entire finance back office.
@@ -70,28 +72,26 @@ export default function AboutPage() {
         </section>
 
         {/* The problem */}
-        <section className="border-y border-[#f0f0f0] bg-[#f5f5f7]">
-          <div className="mx-auto max-w-6xl px-6 py-20">
+        <section className="border-y border-line bg-panel/30">
+          <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
             <Eyebrow>WHY WE EXIST</Eyebrow>
-            <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
+            <h2 className="mt-4 max-w-2xl text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
               Reconciliation was never a data problem. It&apos;s a judgment workflow.
             </h2>
-            <p className="mt-4 max-w-2xl text-sm font-normal leading-relaxed text-[#6e6e73] sm:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-dim sm:text-base">
               Dashboards show matches but don&apos;t make decisions. Rules engines
               are rigid and don&apos;t learn. Exception queues are lists that
               don&apos;t prioritize by business impact. And no system remembers
               that Chase settles two days late on Fridays — so every month, the
               work starts over.
             </p>
-            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {PROBLEM_STATS.map((s) => (
-                <div key={s.label} className="border-t border-[#e0e0e0] pt-5">
-                  <p className="font-mono text-2xl font-bold tabular-nums text-[#0066cc] sm:text-3xl">
+                <div key={s.label} className="border-t border-line pt-6">
+                  <p className="text-gradient text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
                     {s.k}
                   </p>
-                  <p className="mt-2 text-xs font-normal leading-relaxed text-[#6e6e73]">
-                    {s.label}
-                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-dim">{s.label}</p>
                 </div>
               ))}
             </div>
@@ -100,18 +100,22 @@ export default function AboutPage() {
 
         {/* Principles */}
         <section>
-          <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
             <Eyebrow>WHAT WE&apos;RE BUILDING</Eyebrow>
-            <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-[#1d1d1f] sm:text-4xl">
+            <h2 className="mt-4 max-w-2xl text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
               Four principles, zero black boxes.
             </h2>
-            <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-[#e0e0e0] bg-[#e0e0e0] sm:grid-cols-2">
-              {PRINCIPLES.map((p) => (
-                <div key={p.title} className="bg-white p-6 sm:p-8">
-                  <h3 className="text-base font-semibold text-[#1d1d1f]">{p.title}</h3>
-                  <p className="mt-3 text-sm font-normal leading-relaxed text-[#6e6e73]">
-                    {p.body}
+            <div className="mt-14 grid gap-4 sm:grid-cols-2">
+              {PRINCIPLES.map((p, i) => (
+                <div
+                  key={p.title}
+                  className="glass reveal rounded-2xl p-6 transition-colors hover:border-brand/30 sm:p-8"
+                >
+                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+                    {String(i + 1).padStart(2, "0")}
                   </p>
+                  <h3 className="mt-3 text-base font-semibold text-fg">{p.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-dim">{p.body}</p>
                 </div>
               ))}
             </div>
