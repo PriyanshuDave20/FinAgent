@@ -1,13 +1,32 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/site-chrome";
+import { CommandPalette } from "@/components/command-palette";
 
 /**
  * App shell for /dashboard and /jobs/*: fixed left sidebar on lg+, sticky top
- * bar on mobile, content offset by lg:pl-60.
+ * bar on mobile, content offset by lg:pl-60. ⌘K opens the command palette.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <div className="min-h-screen font-display text-fg">
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-line bg-panel/80 backdrop-blur lg:flex">
         <div className="p-4">
@@ -15,10 +34,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="px-3">
-          <div className="flex items-center justify-between rounded-xl border border-line-2 bg-ink/60 px-3 py-2 text-sm text-faint">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="flex w-full items-center justify-between rounded-xl border border-line-2 bg-ink/60 px-3 py-2 text-sm text-faint transition-colors hover:border-brand/40 hover:text-dim"
+          >
             <span>Search…</span>
             <kbd>⌘K</kbd>
-          </div>
+          </button>
         </div>
 
         <nav className="mt-4 flex-1 space-y-1 px-3">
@@ -48,12 +71,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-ink/70 px-4 py-3 backdrop-blur-xl lg:hidden">
         <Logo />
-        <Link
-          href="/dashboard"
-          className="rounded-full border border-line-2 bg-white/[0.03] px-3 py-1.5 text-xs text-fg"
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          className="rounded-full border border-line-2 bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-fg"
         >
-          Dashboard
-        </Link>
+          ⌘K
+        </button>
       </div>
 
       <main className="lg:pl-60">

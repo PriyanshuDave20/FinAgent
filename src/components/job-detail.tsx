@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { JobStatusPayload } from "@/lib/status";
 import type {
+  ERPEntry,
+  BankTransaction,
   ExceptionItem,
+  MatchResult,
   ReconciliationReport,
   Recommendation,
 } from "@/lib/models/reconciliation";
@@ -18,7 +21,16 @@ import { WorkflowTimeline } from "./workflow-timeline";
  * Job workspace. Starts with server-rendered data and polls the status API
  * while the job is still running. Tabs: Overview · Exceptions · Audit trail.
  */
-type Tab = "overview" | "exceptions" | "audit";
+type Tab = "overview" | "exceptions" | "ledger" | "audit";
+
+const TIER_TEXT: Record<string, string> = {
+  high: "text-ok",
+  medium: "text-soft-brand",
+  low: "text-warn",
+  no_match: "text-bad",
+};
+
+type TierFilter = "all" | "high" | "medium" | "low" | "unmatched";
 
 export function JobDetail({ initial }: { initial: JobStatusPayload }) {
   const [status, setStatus] = useState(initial);
@@ -39,9 +51,15 @@ export function JobDetail({ initial }: { initial: JobStatusPayload }) {
     return () => clearInterval(timer);
   }, [active, status.job_id]);
 
+  const [tierFilter, setTierFilter] = useState<TierFilter>("all");
+  const [query, setQuery] = useState("");
+
   const report = status.report as ReconciliationReport | null;
   const exceptions = (report?.exceptions ?? []) as ExceptionItem[];
   const recommendations = (status.recommendations ?? []) as Recommendation[];
+  const matches = (status.matches ?? []) as MatchResult[];
+  const bankTransactions = (status.bank_transactions ?? []) as BankTransaction[];
+  const erpEntries = (status.erp_entries ?? []) as ERPEntry[];
   const summary = (report?.summary ?? {}) as Record<string, unknown>;
   const meta = [
     typeof summary.period === "string" ? summary.period : null,
@@ -54,6 +72,7 @@ export function JobDetail({ initial }: { initial: JobStatusPayload }) {
   const tabs: Array<{ id: Tab; label: string; count?: number; warn?: boolean }> = [
     { id: "overview", label: "Overview" },
     { id: "exceptions", label: "Exceptions", count: exceptions.length, warn: exceptions.length > 0 },
+    { id: "ledger", label: "Matched ledger", count: matches.length },
     { id: "audit", label: "Audit trail" },
   ];
 
@@ -76,6 +95,12 @@ export function JobDetail({ initial }: { initial: JobStatusPayload }) {
             <span className="rounded-md bg-brand/20 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-soft-brand">
               Demo data
             </span>
+            <Link
+              href={`/jobs/${status.job_id}/report`}
+              className="ml-auto rounded-full border border-line-2 bg-white/[0.03] px-4 py-1.5 text-xs text-fg transition-colors hover:bg-white/[0.07]"
+            >
+              Export report ↗
+            </Link>
           </div>
           {meta.length > 0 && (
             <p className="font-mono text-[11px] text-faint">{meta.join(" · ")}</p>
@@ -214,6 +239,8 @@ export function JobDetail({ initial }: { initial: JobStatusPayload }) {
               <ExceptionInbox exceptions={exceptions} recommendations={recommendations} />
             )}
 
+            {tab === "ledger" && <MatchedLedger matches={matches} bankTransactions={bankTransactions} erpEntries={erpEntries} tierFilter={tierFilter} setTierFilter={setTierFilter} query={query} setQuery={setQuery} />}
+
             {tab === "audit" && (
               <div className="glass rounded-2xl p-6">
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
@@ -228,5 +255,140 @@ export function JobDetail({ initial }: { initial: JobStatusPayload }) {
         )}
       </div>
     </AppShell>
+  );
+}
+
+const TIER_FILTERS: Array<{ id: TierFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "high", label: "High" },
+  { id: "medium", label: "Medium" },
+  { id: "low", label: "Low" },
+  { id: "unmatched", label: "Unmatched" },
+];
+
+function MatchedLedger({
+  matches,
+  bankTransactions,
+  erpEntries,
+  tierFilter,
+  setTierFilter,
+  query,
+  setQuery,
+}: {
+  matches: MatchResult[];
+  bankTransactions: BankTransaction[];
+  erpEntries: ERPEntry[];
+  tierFilter: TierFilter;
+  setTierFilter: (t: TierFilter) => void;
+  query: string;
+  setQuery: (q: string) => void;
+}) {
+  const bankById = new Map(bankTransactions.map((t) => [t.id, t]));
+  const erpById = new Map(erpEntries.map((e) => [e.id, e]));
+
+  const filtered = matches
+    .filter((m) => {
+      if (tierFilter === "all") return true;
+      if (tierFilter === "unmatched") return m.confidence_level === "no_match";
+      return m.confidence_level === tierFilter;
+    })
+    .filter((m) => {
+      if (!query) return true;
+      const q = query.toLowerCase();
+      const bank = bankById.get(m.bank_txn_id);
+      return (
+        (bank?.description ?? "").toLowerCase().includes(q) ||
+        m.explanation.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => b.confidence - a.confidence);
+
+  return (
+    <div className="space-y-4">
+      {/* Filter row */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1">
+          {TIER_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setTierFilter(f.id)}
+              className={`rounded-lg px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] transition-colors ${
+                tierFilter === f.id
+                  ? "bg-white/[0.06] text-fg"
+                  : "text-faint hover:text-dim"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search descriptions or explanations…"
+          className="ml-auto w-full max-w-xs rounded-xl border border-line-2 bg-ink/60 px-3 py-1.5 text-sm text-fg placeholder:text-faint focus:border-brand/60 focus:outline-none"
+        />
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="glass rounded-2xl p-8 text-center text-sm text-dim">
+          No matches in this view.
+        </div>
+      ) : (
+        <div className="glass overflow-hidden rounded-2xl">
+          {filtered.map((m, i) => {
+            const bank = bankById.get(m.bank_txn_id);
+            const erps = m.erp_entry_ids
+              .map((id) => erpById.get(id))
+              .filter((e): e is ERPEntry => Boolean(e));
+            return (
+              <details
+                key={m.bank_txn_id + i}
+                className={`group px-4 py-3 ${i > 0 ? "border-t border-white/[0.04]" : ""}`}
+              >
+                <summary className="grid cursor-pointer list-none grid-cols-[3.4rem_1fr_6rem_5rem] items-baseline gap-x-3 font-mono text-xs sm:grid-cols-[4rem_1fr_7rem_5.6rem]">
+                  <span className="text-faint">{bank?.date ?? "—"}</span>
+                  <span className="min-w-0 truncate text-fg">
+                    {bank?.description ?? "bank txn missing"}
+                  </span>
+                  <span className="text-right tabular-nums text-dim">
+                    {bank ? bank.amount.toFixed(2) : "—"}
+                  </span>
+                  <span
+                    className={`text-right font-semibold tabular-nums ${
+                      TIER_TEXT[m.confidence_level] ?? "text-faint"
+                    }`}
+                  >
+                    {m.confidence_level === "no_match"
+                      ? "UNMATCHED"
+                      : `${m.confidence.toFixed(2)} ${m.confidence_level.toUpperCase()}`}
+                  </span>
+                </summary>
+                <div className="mt-2.5 ml-[calc(3.4rem+0.75rem)] font-mono text-[11px] leading-relaxed text-dim sm:ml-[calc(4rem+0.75rem)]">
+                  <p>{m.explanation}</p>
+                  <p className="mt-1 text-faint">
+                    rule: {m.rule_id ?? "—"} · matched:{" "}
+                    {m.matched_fields.join(", ") || "—"} · unmatched:{" "}
+                    {m.unmatched_fields.join(", ") || "—"}
+                  </p>
+                  {erps.length > 0 && (
+                    <p className="mt-1 text-faint">
+                      ERP:{" "}
+                      {erps
+                        .map(
+                          (e) =>
+                            `${e.description} ${e.amount.toFixed(2)} (${e.date})`,
+                        )
+                        .join(" | ")}
+                    </p>
+                  )}
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

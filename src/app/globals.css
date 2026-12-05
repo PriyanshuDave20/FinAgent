@@ -123,6 +123,13 @@ kbd {
   color: #9aa1ad;
 }
 
+/* The printable report page hides its controls on paper */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
 /* ------------------------------ motion ---------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Scroll-driven fade-up, static where animation-timeline is unsupported */
