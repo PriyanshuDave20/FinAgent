@@ -109,7 +109,7 @@ export function UploadForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_40px_-8px_rgba(61,139,255,.6)] transition-colors hover:bg-btn-hover disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_6px_24px_-10px_rgba(61,139,255,.45)] transition-colors hover:bg-btn-hover disabled:opacity-50"
       >
         {submitting && (
           <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />

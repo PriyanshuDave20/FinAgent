@@ -2,6 +2,7 @@ import Link from "next/link";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
+import { AuditLoopDemo } from "@/components/audit-loop-demo";
 
 /* ------------------------------------------------------------------ */
 /* Sample ledger data — mirrors the real MatchEngine output format.   */
@@ -194,7 +195,7 @@ function SectionHeading({
 function ProductShot() {
   return (
     <div className="reveal mx-auto mt-16 max-w-5xl">
-      <div className="glow-border glass overflow-hidden rounded-2xl shadow-[0_40px_120px_-30px_rgba(61,139,255,.45)]">
+      <div className="glow-border glass overflow-hidden rounded-2xl shadow-[0_30px_90px_-40px_rgba(61,139,255,.3)]">
         {/* window chrome */}
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div className="flex items-center gap-1.5">
@@ -278,7 +279,7 @@ function ProductShot() {
         <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
           Works with exports from
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-dim/70">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-dim">
           {PARTNERS.map((p) => (
             <span key={p}>{p}</span>
           ))}
@@ -315,7 +316,7 @@ function Hero() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/dashboard"
-              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_40px_-8px_rgba(61,139,255,.6)] transition-colors hover:bg-btn-hover"
+              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_6px_24px_-10px_rgba(61,139,255,.45)] transition-colors hover:bg-btn-hover"
             >
               ▶ Start reconciling
             </Link>
@@ -380,6 +381,13 @@ function Features() {
             </div>
           ))}
         </div>
+
+        <div className="reveal mx-auto mt-16 max-w-3xl">
+          <p className="mb-4 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+            Watch a sample run
+          </p>
+          <AuditLoopDemo />
+        </div>
       </div>
     </section>
   );
@@ -408,6 +416,10 @@ function HowItWorks() {
               <p className="mt-3 text-sm leading-relaxed text-dim">{s.body}</p>
             </div>
           ))}
+        </div>
+
+        <div className="reveal mx-auto mt-16 max-w-3xl">
+          <AuditLoopDemo />
         </div>
 
         <div className="glass reveal mt-16 rounded-2xl p-5 sm:p-6">
@@ -594,7 +606,7 @@ function Cta() {
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/dashboard"
-            className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_40px_-8px_rgba(61,139,255,.6)] transition-colors hover:bg-btn-hover"
+            className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_0_1px_rgba(255,255,255,.1),0_6px_24px_-10px_rgba(61,139,255,.45)] transition-colors hover:bg-btn-hover"
           >
             ▶ Start reconciling
           </Link>
