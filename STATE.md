@@ -214,7 +214,7 @@ RECOMMEND_ACTIONS · UPDATE_MEMORY
 | POST | `/api/reconciliation/jobs` | Upload statement PDFs + config → start async reconciliation |
 | GET | `/api/reconciliation/jobs/{job_id}` | Status, match rate, exceptions, report |
 | GET | `/api/reconciliation/jobs` | List reconciliation jobs |
-| POST | `/api/finance/jobs` | Multipart: statements (PDF/CSV/OFX/QFX/QIF, ≤4.5 MB each) + `job_name`, `statement_kind` (bank/credit_card), `tax_year`, optional `entity` |
+| POST | `/api/finance/jobs` | Multipart: `files` (statement files: PDF/CSV/OFX/QFX/QIF, ≤4.5 MB each) + `job_name`, `statement_kind` (bank/credit_card), `tax_year`, optional `entity` |
 | GET | `/api/finance/jobs` | List finance jobs (newest first) |
 | GET | `/api/finance/jobs/{job_id}` | Job detail: steps, transactions, findings, cashflow, tax plan |
 | POST | `/api/finance/jobs/{job_id}/copilot` | Body: `{ question, history? }` (≤6 turns) → cited answer |
